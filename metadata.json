@@ -1,0 +1,5 @@
+{
+  "name": "Offline Docs",
+  "description": "Offline-first personal document vault. Stores files locally on your device with no accounts or cloud sync, plus a customizable menu and GitHub release update check.",
+  "requestFramePermissions": []
+}
