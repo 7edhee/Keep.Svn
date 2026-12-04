@@ -346,8 +346,8 @@ export function DocumentsScreen({
     if (isImageDocument(doc))
       return <ImageIcon className="h-4 w-4 text-[#E04726]" />;
     if (isTextDocument(doc))
-      return <FileText className="h-4 w-4 text-[#111111]" />;
-    return <FileIcon className="h-4 w-4 text-[#737373]" />;
+      return <FileText className="h-4 w-4 text-[#111111] dark:text-white" />;
+    return <FileIcon className="h-4 w-4 text-[#737373] dark:text-white/55" />;
   };
 
   const formatSubtitle = (doc: StoredDocument) => {
@@ -365,8 +365,8 @@ export function DocumentsScreen({
     !activeFolderId && query.trim().length === 0 && folders.length > 0;
 
   return (
-    <div className="relative flex h-full flex-col bg-[#f7f7f7] text-[#111111]">
-      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-black/8 px-3">
+    <div className="relative flex h-full flex-col bg-[#f7f7f7] text-[#111111] transition-colors duration-200 dark:bg-[#111215] dark:text-[#f5f5f7]">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-black/8 px-3 dark:border-white/10">
         <div className="flex min-w-0 items-center gap-1.5">
           <button
             type="button"
@@ -379,7 +379,7 @@ export function DocumentsScreen({
               }
             }}
             aria-label="Back"
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#111111]/75 transition-colors hover:bg-black/5"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#111111]/75 transition-colors hover:bg-black/5 dark:text-white/75 dark:hover:bg-white/10"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
@@ -398,12 +398,12 @@ export function DocumentsScreen({
               }}
               title="New folder"
               aria-label="New folder"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-[#111111]/75 transition-colors hover:bg-black/5"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#111111]/75 transition-colors hover:bg-black/5 dark:text-white/75 dark:hover:bg-white/10"
             >
               <FolderPlus className="h-4.5 w-4.5" />
             </button>
           )}
-          <span className="pr-2 text-xs font-medium text-[#737373] tabular-nums">
+          <span className="pr-2 text-xs font-medium text-[#737373] tabular-nums dark:text-white/50">
             {activeFolderId
               ? scopedDocs.length
               : docs.length}
@@ -413,7 +413,7 @@ export function DocumentsScreen({
 
       <main className="flex-1 overflow-y-auto px-4 pb-24 pt-4">
         <div className="relative mb-3">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a8a8f]" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a8a8f] dark:text-white/40" />
           <input
             type="text"
             value={query}
@@ -422,14 +422,14 @@ export function DocumentsScreen({
               currentFolder ? `Search in ${currentFolder.name}` : 'Search'
             }
             aria-label="Search documents"
-            className="h-10 w-full rounded-full border border-black/10 bg-white pl-10 pr-9 text-sm text-[#111111] placeholder:text-[#9a9aa0] focus:border-[#111111] focus:outline-none"
+            className="h-10 w-full rounded-full border border-black/10 bg-white pl-10 pr-9 text-sm text-[#111111] placeholder:text-[#9a9aa0] focus:border-[#111111] focus:outline-none dark:border-white/12 dark:bg-[#1a1c21] dark:text-white dark:placeholder:text-white/35 dark:focus:border-white"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Clear search"
-              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#737373] hover:text-[#111111]"
+              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#737373] hover:text-[#111111] dark:text-white/55 dark:hover:text-white"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -447,8 +447,8 @@ export function DocumentsScreen({
                   onClick={() => setActiveCategory(cat)}
                   className={`min-h-[32px] shrink-0 whitespace-nowrap rounded-full px-3.5 text-xs transition-colors ${
                     selected
-                      ? 'bg-[#111111] font-semibold text-white'
-                      : 'text-[#666666] hover:bg-black/5 hover:text-[#111111]'
+                      ? 'bg-[#111111] font-semibold text-white dark:bg-white dark:text-[#111111]'
+                      : 'text-[#666666] hover:bg-black/5 hover:text-[#111111] dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white'
                   }`}
                 >
                   {cat}
@@ -460,17 +460,17 @@ export function DocumentsScreen({
 
         {loading ? (
           <div className="flex min-h-[220px] items-center justify-center">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#111111] border-t-transparent" />
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#111111] border-t-transparent dark:border-white dark:border-t-transparent" />
           </div>
         ) : (
           <div className="space-y-5">
             {showFoldersSection && (
               <section>
-                <div className="mb-1 flex items-center justify-between px-0.5 text-xs font-medium text-[#737373]">
+                <div className="mb-1 flex items-center justify-between px-0.5 text-xs font-medium text-[#737373] dark:text-white/50">
                   <span>Folders</span>
                   <span className="tabular-nums">{folders.length}</span>
                 </div>
-                <div className="divide-y divide-black/8">
+                <div className="divide-y divide-black/8 dark:divide-white/10">
                   {folders.map((folder) => {
                     const stat = folderStats.get(folder.id) ?? {
                       count: 0,
@@ -489,19 +489,19 @@ export function DocumentsScreen({
                           }}
                           className="flex min-w-0 flex-1 items-center gap-3 text-left"
                         >
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E3E1DB]">
-                            <Folder className="h-4 w-4 text-[#111111]" />
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E3E1DB] dark:bg-white/10">
+                            <Folder className="h-4 w-4 text-[#111111] dark:text-white" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <div className="truncate text-sm font-semibold text-[#111111]">
+                            <div className="truncate text-sm font-semibold text-[#111111] dark:text-white">
                               {folder.name}
                             </div>
-                            <div className="mt-0.5 truncate text-xs text-[#737373] tabular-nums">
+                            <div className="mt-0.5 truncate text-xs text-[#737373] tabular-nums dark:text-white/50">
                               {stat.count} {stat.count === 1 ? 'doc' : 'docs'} ·{' '}
                               {formatBytes(stat.bytes)}
                             </div>
                           </div>
-                          <ChevronRight className="h-4 w-4 shrink-0 text-[#9a9aa0]" />
+                          <ChevronRight className="h-4 w-4 shrink-0 text-[#9a9aa0] dark:text-white/35" />
                         </button>
 
                         <div className="relative shrink-0">
@@ -515,7 +515,7 @@ export function DocumentsScreen({
                                 prev === folder.id ? null : folder.id,
                               );
                             }}
-                            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#737373] transition-colors hover:bg-black/5 hover:text-[#111111]"
+                            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#737373] transition-colors hover:bg-black/5 hover:text-[#111111] dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white"
                           >
                             <MoreVertical className="h-4 w-4" />
                           </button>
@@ -523,7 +523,7 @@ export function DocumentsScreen({
                           {folderMenuOpenId === folder.id && (
                             <div
                               onClick={(e) => e.stopPropagation()}
-                              className="absolute right-0 top-11 z-40 w-36 rounded-2xl border border-black/10 bg-white py-1 shadow-[0_16px_36px_rgba(0,0,0,0.12)]"
+                              className="absolute right-0 top-11 z-40 w-36 rounded-2xl border border-black/10 bg-white py-1 shadow-[0_16px_36px_rgba(0,0,0,0.12)] dark:border-white/12 dark:bg-[#1a1c21] dark:shadow-[0_16px_36px_rgba(0,0,0,0.45)]"
                             >
                               <button
                                 type="button"
@@ -532,7 +532,7 @@ export function DocumentsScreen({
                                   setRenameFolderTarget(folder);
                                   setRenameFolderValue(folder.name);
                                 }}
-                                className="flex min-h-[38px] w-full items-center px-3.5 text-left text-xs font-medium text-[#111111] hover:bg-black/[0.04]"
+                                className="flex min-h-[38px] w-full items-center px-3.5 text-left text-xs font-medium text-[#111111] hover:bg-black/[0.04] dark:text-white dark:hover:bg-white/[0.06]"
                               >
                                 Rename
                               </button>
@@ -542,7 +542,7 @@ export function DocumentsScreen({
                                   setFolderMenuOpenId(null);
                                   setDeleteFolderTarget(folder);
                                 }}
-                                className="flex min-h-[38px] w-full items-center px-3.5 text-left text-xs font-medium text-[#E04726] hover:bg-red-500/5"
+                                className="flex min-h-[38px] w-full items-center px-3.5 text-left text-xs font-medium text-[#E04726] hover:bg-red-500/10"
                               >
                                 Delete
                               </button>
@@ -558,14 +558,14 @@ export function DocumentsScreen({
 
             <section>
               {showFoldersSection && (
-                <div className="mb-1 flex items-center justify-between px-0.5 text-xs font-medium text-[#737373]">
+                <div className="mb-1 flex items-center justify-between px-0.5 text-xs font-medium text-[#737373] dark:text-white/50">
                   <span>Unfiled</span>
                   <span className="tabular-nums">{filtered.length}</span>
                 </div>
               )}
 
               {filtered.length === 0 ? (
-                <div className="flex min-h-[180px] items-center justify-center text-xs text-[#737373]">
+                <div className="flex min-h-[180px] items-center justify-center text-xs text-[#737373] dark:text-white/50">
                   {activeFolderId
                     ? 'Folder is empty. Tap + to add.'
                     : docs.length === 0 && folders.length === 0
@@ -575,7 +575,7 @@ export function DocumentsScreen({
                         : 'No unfiled documents.'}
                 </div>
               ) : (
-                <div className="divide-y divide-black/8">
+                <div className="divide-y divide-black/8 dark:divide-white/10">
                   {filtered.map((doc) => (
                     <div
                       key={doc.id}
@@ -586,14 +586,14 @@ export function DocumentsScreen({
                         onClick={() => onOpenDocument(doc)}
                         className="flex min-w-0 flex-1 items-center gap-3 text-left"
                       >
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAE9E4]">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAE9E4] dark:bg-white/10">
                           {renderDocIcon(doc)}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-sm font-semibold text-[#111111]">
+                          <div className="truncate text-sm font-semibold text-[#111111] dark:text-white">
                             {doc.title}
                           </div>
-                          <div className="mt-0.5 truncate text-xs text-[#737373] tabular-nums">
+                          <div className="mt-0.5 truncate text-xs text-[#737373] tabular-nums dark:text-white/50">
                             {formatSubtitle(doc)}
                           </div>
                         </div>
@@ -610,7 +610,7 @@ export function DocumentsScreen({
                               prev === doc.id ? null : doc.id,
                             );
                           }}
-                          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#737373] transition-colors hover:bg-black/5 hover:text-[#111111]"
+                          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#737373] transition-colors hover:bg-black/5 hover:text-[#111111] dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white"
                         >
                           <MoreVertical className="h-4 w-4" />
                         </button>
@@ -618,7 +618,7 @@ export function DocumentsScreen({
                         {menuOpenDocId === doc.id && (
                           <div
                             onClick={(e) => e.stopPropagation()}
-                            className="absolute right-0 top-11 z-40 w-44 rounded-2xl border border-black/10 bg-white py-1 shadow-[0_16px_36px_rgba(0,0,0,0.12)]"
+                            className="absolute right-0 top-11 z-40 w-44 rounded-2xl border border-black/10 bg-white py-1 shadow-[0_16px_36px_rgba(0,0,0,0.12)] dark:border-white/12 dark:bg-[#1a1c21] dark:shadow-[0_16px_36px_rgba(0,0,0,0.45)]"
                           >
                             <button
                               type="button"
@@ -627,7 +627,7 @@ export function DocumentsScreen({
                                 setMoveTarget(doc);
                                 setInlineFolderName('');
                               }}
-                              className="flex min-h-[38px] w-full items-center px-3.5 text-left text-xs font-medium text-[#111111] hover:bg-black/[0.04]"
+                              className="flex min-h-[38px] w-full items-center px-3.5 text-left text-xs font-medium text-[#111111] hover:bg-black/[0.04] dark:text-white dark:hover:bg-white/[0.06]"
                             >
                               Move to folder
                             </button>
@@ -638,7 +638,7 @@ export function DocumentsScreen({
                                 setRenameTarget(doc);
                                 setRenameValue(doc.title);
                               }}
-                              className="flex min-h-[38px] w-full items-center px-3.5 text-left text-xs font-medium text-[#111111] hover:bg-black/[0.04]"
+                              className="flex min-h-[38px] w-full items-center px-3.5 text-left text-xs font-medium text-[#111111] hover:bg-black/[0.04] dark:text-white dark:hover:bg-white/[0.06]"
                             >
                               Rename
                             </button>
@@ -649,7 +649,7 @@ export function DocumentsScreen({
                                 setTagsTarget(doc);
                                 setTagsValue(doc.tags.join(', '));
                               }}
-                              className="flex min-h-[38px] w-full items-center px-3.5 text-left text-xs font-medium text-[#111111] hover:bg-black/[0.04]"
+                              className="flex min-h-[38px] w-full items-center px-3.5 text-left text-xs font-medium text-[#111111] hover:bg-black/[0.04] dark:text-white dark:hover:bg-white/[0.06]"
                             >
                               Tags
                             </button>
@@ -660,7 +660,7 @@ export function DocumentsScreen({
                                 setCategoryTarget(doc);
                                 setCategoryValue(doc.category ?? '');
                               }}
-                              className="flex min-h-[38px] w-full items-center px-3.5 text-left text-xs font-medium text-[#111111] hover:bg-black/[0.04]"
+                              className="flex min-h-[38px] w-full items-center px-3.5 text-left text-xs font-medium text-[#111111] hover:bg-black/[0.04] dark:text-white dark:hover:bg-white/[0.06]"
                             >
                               Category
                             </button>
@@ -671,7 +671,7 @@ export function DocumentsScreen({
                                 setDocNoteTarget(doc);
                                 setDocNoteValue(doc.note ?? '');
                               }}
-                              className="flex min-h-[38px] w-full items-center px-3.5 text-left text-xs font-medium text-[#111111] hover:bg-black/[0.04]"
+                              className="flex min-h-[38px] w-full items-center px-3.5 text-left text-xs font-medium text-[#111111] hover:bg-black/[0.04] dark:text-white dark:hover:bg-white/[0.06]"
                             >
                               Note
                             </button>
@@ -681,7 +681,7 @@ export function DocumentsScreen({
                                 setMenuOpenDocId(null);
                                 setDeleteTarget(doc);
                               }}
-                              className="flex min-h-[38px] w-full items-center px-3.5 text-left text-xs font-medium text-[#E04726] hover:bg-red-500/5"
+                              className="flex min-h-[38px] w-full items-center px-3.5 text-left text-xs font-medium text-[#E04726] hover:bg-red-500/10"
                             >
                               Delete
                             </button>
@@ -713,21 +713,21 @@ export function DocumentsScreen({
           type="button"
           onClick={() => setAddSheetOpen(true)}
           aria-label="Add document or folder"
-          className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#111111] text-white shadow-lg transition-transform hover:opacity-90 active:scale-95"
+          className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#111111] text-white shadow-lg transition-transform hover:opacity-90 active:scale-95 dark:bg-white dark:text-[#111111]"
         >
           <Plus className="h-5 w-5 stroke-[2.4]" />
         </button>
       </div>
 
       <BottomSheet open={addSheetOpen} onClose={() => setAddSheetOpen(false)}>
-        <div className="divide-y divide-black/8">
+        <div className="divide-y divide-black/8 dark:divide-white/10">
           <button
             type="button"
             onClick={() => {
               setAddSheetOpen(false);
               fileInputRef.current?.click();
             }}
-            className="flex min-h-[52px] w-full items-center gap-3.5 px-6 text-left text-sm font-medium text-[#111111] hover:bg-black/[0.03]"
+            className="flex min-h-[52px] w-full items-center gap-3.5 px-6 text-left text-sm font-medium text-[#111111] hover:bg-black/[0.03] dark:text-white dark:hover:bg-white/[0.04]"
           >
             <Paperclip className="h-4.5 w-4.5 text-[#E04726]" />
             <span>Add file(s)</span>
@@ -740,7 +740,7 @@ export function DocumentsScreen({
               setNoteBody('');
               setNewNoteOpen(true);
             }}
-            className="flex min-h-[52px] w-full items-center gap-3.5 px-6 text-left text-sm font-medium text-[#111111] hover:bg-black/[0.03]"
+            className="flex min-h-[52px] w-full items-center gap-3.5 px-6 text-left text-sm font-medium text-[#111111] hover:bg-black/[0.03] dark:text-white dark:hover:bg-white/[0.04]"
           >
             <FilePlus2 className="h-4.5 w-4.5 text-[#E04726]" />
             <span>New note</span>
@@ -753,7 +753,7 @@ export function DocumentsScreen({
                 setNewFolderName('');
                 setNewFolderOpen(true);
               }}
-              className="flex min-h-[52px] w-full items-center gap-3.5 px-6 text-left text-sm font-medium text-[#111111] hover:bg-black/[0.03]"
+              className="flex min-h-[52px] w-full items-center gap-3.5 px-6 text-left text-sm font-medium text-[#111111] hover:bg-black/[0.03] dark:text-white dark:hover:bg-white/[0.04]"
             >
               <FolderPlus className="h-4.5 w-4.5 text-[#E04726]" />
               <span>New folder</span>
@@ -771,14 +771,14 @@ export function DocumentsScreen({
             <button
               type="button"
               onClick={() => setNewFolderOpen(false)}
-              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5"
+              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5 dark:text-white/70 dark:hover:bg-white/10"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleCreateFolder}
-              className="min-h-[38px] rounded-full bg-[#111111] px-5 text-xs font-semibold text-white"
+              className="min-h-[38px] rounded-full bg-[#111111] px-5 text-xs font-semibold text-white dark:bg-white dark:text-[#111111]"
             >
               Create
             </button>
@@ -794,7 +794,7 @@ export function DocumentsScreen({
           onKeyDown={(e) => {
             if (e.key === 'Enter') handleCreateFolder();
           }}
-          className="h-10 w-full rounded-xl border border-black/12 bg-[#f7f7f7] px-3 text-sm text-[#111111] placeholder:text-[#9a9aa0] focus:border-[#111111] focus:outline-none"
+          className="h-10 w-full rounded-xl border border-black/12 bg-[#f7f7f7] px-3 text-sm text-[#111111] placeholder:text-[#9a9aa0] focus:border-[#111111] focus:outline-none dark:border-white/12 dark:bg-[#111215] dark:text-white dark:placeholder:text-white/35 dark:focus:border-white"
         />
       </ModalDialog>
 
@@ -807,14 +807,14 @@ export function DocumentsScreen({
             <button
               type="button"
               onClick={() => setRenameFolderTarget(null)}
-              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5"
+              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5 dark:text-white/70 dark:hover:bg-white/10"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSaveRenameFolder}
-              className="min-h-[38px] rounded-full bg-[#111111] px-5 text-xs font-semibold text-white"
+              className="min-h-[38px] rounded-full bg-[#111111] px-5 text-xs font-semibold text-white dark:bg-white dark:text-[#111111]"
             >
               Save
             </button>
@@ -829,7 +829,7 @@ export function DocumentsScreen({
           onKeyDown={(e) => {
             if (e.key === 'Enter') handleSaveRenameFolder();
           }}
-          className="h-10 w-full rounded-xl border border-black/12 bg-[#f7f7f7] px-3 text-sm text-[#111111] focus:border-[#111111] focus:outline-none"
+          className="h-10 w-full rounded-xl border border-black/12 bg-[#f7f7f7] px-3 text-sm text-[#111111] focus:border-[#111111] focus:outline-none dark:border-white/12 dark:bg-[#111215] dark:text-white dark:focus:border-white"
         />
       </ModalDialog>
 
@@ -842,7 +842,7 @@ export function DocumentsScreen({
             <button
               type="button"
               onClick={() => setDeleteFolderTarget(null)}
-              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5"
+              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5 dark:text-white/70 dark:hover:bg-white/10"
             >
               Cancel
             </button>
@@ -868,11 +868,11 @@ export function DocumentsScreen({
         onClose={() => setMoveTarget(null)}
       >
         <div className="space-y-3">
-          <div className="max-h-52 divide-y divide-black/8 overflow-y-auto rounded-xl border border-black/8 bg-[#f7f7f7]">
+          <div className="max-h-52 divide-y divide-black/8 overflow-y-auto rounded-xl border border-black/8 bg-[#f7f7f7] dark:divide-white/10 dark:border-white/12 dark:bg-[#111215]">
             <button
               type="button"
               onClick={() => handleMoveToFolder(null)}
-              className="flex min-h-[42px] w-full items-center justify-between px-3.5 text-left text-xs font-medium text-[#111111] hover:bg-black/[0.04]"
+              className="flex min-h-[42px] w-full items-center justify-between px-3.5 text-left text-xs font-medium text-[#111111] hover:bg-black/[0.04] dark:text-white dark:hover:bg-white/[0.06]"
             >
               <span>Unfiled (Root)</span>
               {!moveTarget?.folderId && (
@@ -886,7 +886,7 @@ export function DocumentsScreen({
                   key={folder.id}
                   type="button"
                   onClick={() => handleMoveToFolder(folder.id)}
-                  className="flex min-h-[42px] w-full items-center justify-between px-3.5 text-left text-xs font-medium text-[#111111] hover:bg-black/[0.04]"
+                  className="flex min-h-[42px] w-full items-center justify-between px-3.5 text-left text-xs font-medium text-[#111111] hover:bg-black/[0.04] dark:text-white dark:hover:bg-white/[0.06]"
                 >
                   <span className="truncate">{folder.name}</span>
                   {selected && <Check className="h-4 w-4 text-[#E04726]" />}
@@ -904,13 +904,13 @@ export function DocumentsScreen({
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleCreateAndMoveFolder();
               }}
-              className="h-9 min-w-0 flex-1 rounded-xl border border-black/12 bg-[#f7f7f7] px-3 text-xs text-[#111111] placeholder:text-[#9a9aa0] focus:border-[#111111] focus:outline-none"
+              className="h-9 min-w-0 flex-1 rounded-xl border border-black/12 bg-[#f7f7f7] px-3 text-xs text-[#111111] placeholder:text-[#9a9aa0] focus:border-[#111111] focus:outline-none dark:border-white/12 dark:bg-[#111215] dark:text-white dark:placeholder:text-white/35 dark:focus:border-white"
             />
             <button
               type="button"
               onClick={handleCreateAndMoveFolder}
               disabled={inlineFolderName.trim().length === 0}
-              className="min-h-[36px] shrink-0 rounded-full bg-[#111111] px-4 text-xs font-semibold text-white disabled:opacity-40"
+              className="min-h-[36px] shrink-0 rounded-full bg-[#111111] px-4 text-xs font-semibold text-white disabled:opacity-40 dark:bg-white dark:text-[#111111]"
             >
               Create
             </button>
@@ -927,14 +927,14 @@ export function DocumentsScreen({
             <button
               type="button"
               onClick={() => setNewNoteOpen(false)}
-              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5"
+              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5 dark:text-white/70 dark:hover:bg-white/10"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleCreateNote}
-              className="min-h-[38px] rounded-full bg-[#111111] px-5 text-xs font-semibold text-white"
+              className="min-h-[38px] rounded-full bg-[#111111] px-5 text-xs font-semibold text-white dark:bg-white dark:text-[#111111]"
             >
               Add
             </button>
@@ -948,14 +948,14 @@ export function DocumentsScreen({
             placeholder="Title"
             value={noteTitle}
             onChange={(e) => setNoteTitle(e.target.value)}
-            className="h-10 w-full rounded-xl border border-black/12 bg-[#f7f7f7] px-3 text-sm text-[#111111] placeholder:text-[#9a9aa0] focus:border-[#111111] focus:outline-none"
+            className="h-10 w-full rounded-xl border border-black/12 bg-[#f7f7f7] px-3 text-sm text-[#111111] placeholder:text-[#9a9aa0] focus:border-[#111111] focus:outline-none dark:border-white/12 dark:bg-[#111215] dark:text-white dark:placeholder:text-white/35 dark:focus:border-white"
           />
           <textarea
             rows={4}
             placeholder="Content"
             value={noteBody}
             onChange={(e) => setNoteBody(e.target.value)}
-            className="w-full rounded-xl border border-black/12 bg-[#f7f7f7] p-3 text-sm text-[#111111] placeholder:text-[#9a9aa0] focus:border-[#111111] focus:outline-none"
+            className="w-full rounded-xl border border-black/12 bg-[#f7f7f7] p-3 text-sm text-[#111111] placeholder:text-[#9a9aa0] focus:border-[#111111] focus:outline-none dark:border-white/12 dark:bg-[#111215] dark:text-white dark:placeholder:text-white/35 dark:focus:border-white"
           />
         </div>
       </ModalDialog>
@@ -969,14 +969,14 @@ export function DocumentsScreen({
             <button
               type="button"
               onClick={() => setRenameTarget(null)}
-              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5"
+              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5 dark:text-white/70 dark:hover:bg-white/10"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSaveRename}
-              className="min-h-[38px] rounded-full bg-[#111111] px-5 text-xs font-semibold text-white"
+              className="min-h-[38px] rounded-full bg-[#111111] px-5 text-xs font-semibold text-white dark:bg-white dark:text-[#111111]"
             >
               Save
             </button>
@@ -991,7 +991,7 @@ export function DocumentsScreen({
           onKeyDown={(e) => {
             if (e.key === 'Enter') handleSaveRename();
           }}
-          className="h-10 w-full rounded-xl border border-black/12 bg-[#f7f7f7] px-3 text-sm text-[#111111] focus:border-[#111111] focus:outline-none"
+          className="h-10 w-full rounded-xl border border-black/12 bg-[#f7f7f7] px-3 text-sm text-[#111111] focus:border-[#111111] focus:outline-none dark:border-white/12 dark:bg-[#111215] dark:text-white dark:focus:border-white"
         />
       </ModalDialog>
 
@@ -1004,14 +1004,14 @@ export function DocumentsScreen({
             <button
               type="button"
               onClick={() => setTagsTarget(null)}
-              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5"
+              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5 dark:text-white/70 dark:hover:bg-white/10"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSaveTags}
-              className="min-h-[38px] rounded-full bg-[#111111] px-5 text-xs font-semibold text-white"
+              className="min-h-[38px] rounded-full bg-[#111111] px-5 text-xs font-semibold text-white dark:bg-white dark:text-[#111111]"
             >
               Save
             </button>
@@ -1027,7 +1027,7 @@ export function DocumentsScreen({
           onKeyDown={(e) => {
             if (e.key === 'Enter') handleSaveTags();
           }}
-          className="h-10 w-full rounded-xl border border-black/12 bg-[#f7f7f7] px-3 text-sm text-[#111111] focus:border-[#111111] focus:outline-none"
+          className="h-10 w-full rounded-xl border border-black/12 bg-[#f7f7f7] px-3 text-sm text-[#111111] placeholder:text-[#9a9aa0] focus:border-[#111111] focus:outline-none dark:border-white/12 dark:bg-[#111215] dark:text-white dark:placeholder:text-white/35 dark:focus:border-white"
         />
       </ModalDialog>
 
@@ -1040,14 +1040,14 @@ export function DocumentsScreen({
             <button
               type="button"
               onClick={() => setCategoryTarget(null)}
-              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5"
+              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5 dark:text-white/70 dark:hover:bg-white/10"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSaveCategory}
-              className="min-h-[38px] rounded-full bg-[#111111] px-5 text-xs font-semibold text-white"
+              className="min-h-[38px] rounded-full bg-[#111111] px-5 text-xs font-semibold text-white dark:bg-white dark:text-[#111111]"
             >
               Save
             </button>
@@ -1063,7 +1063,7 @@ export function DocumentsScreen({
           onKeyDown={(e) => {
             if (e.key === 'Enter') handleSaveCategory();
           }}
-          className="h-10 w-full rounded-xl border border-black/12 bg-[#f7f7f7] px-3 text-sm text-[#111111] focus:border-[#111111] focus:outline-none"
+          className="h-10 w-full rounded-xl border border-black/12 bg-[#f7f7f7] px-3 text-sm text-[#111111] placeholder:text-[#9a9aa0] focus:border-[#111111] focus:outline-none dark:border-white/12 dark:bg-[#111215] dark:text-white dark:placeholder:text-white/35 dark:focus:border-white"
         />
       </ModalDialog>
 
@@ -1076,14 +1076,14 @@ export function DocumentsScreen({
             <button
               type="button"
               onClick={() => setDocNoteTarget(null)}
-              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5"
+              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5 dark:text-white/70 dark:hover:bg-white/10"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSaveDocNote}
-              className="min-h-[38px] rounded-full bg-[#111111] px-5 text-xs font-semibold text-white"
+              className="min-h-[38px] rounded-full bg-[#111111] px-5 text-xs font-semibold text-white dark:bg-white dark:text-[#111111]"
             >
               Save
             </button>
@@ -1096,7 +1096,7 @@ export function DocumentsScreen({
           value={docNoteValue}
           placeholder="Attach a note"
           onChange={(e) => setDocNoteValue(e.target.value)}
-          className="w-full rounded-xl border border-black/12 bg-[#f7f7f7] p-3 text-sm text-[#111111] focus:border-[#111111] focus:outline-none"
+          className="w-full rounded-xl border border-black/12 bg-[#f7f7f7] p-3 text-sm text-[#111111] placeholder:text-[#9a9aa0] focus:border-[#111111] focus:outline-none dark:border-white/12 dark:bg-[#111215] dark:text-white dark:placeholder:text-white/35 dark:focus:border-white"
         />
       </ModalDialog>
 
@@ -1109,7 +1109,7 @@ export function DocumentsScreen({
             <button
               type="button"
               onClick={() => setDeleteTarget(null)}
-              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5"
+              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5 dark:text-white/70 dark:hover:bg-white/10"
             >
               Cancel
             </button>

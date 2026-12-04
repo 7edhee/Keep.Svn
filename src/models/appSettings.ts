@@ -4,10 +4,13 @@ import {
   menuItemFromJson,
 } from './menuItem';
 
+export type ThemeMode = 'light' | 'dark' | 'system';
+
 export interface AppSettings {
   menuItems: MenuItemModel[];
   updateRepoOwner: string;
   updateRepoName: string;
+  theme: ThemeMode;
 }
 
 export function defaultAppSettings(): AppSettings {
@@ -15,7 +18,15 @@ export function defaultAppSettings(): AppSettings {
     menuItems: defaultMenuItems(),
     updateRepoOwner: '7edhee',
     updateRepoName: 'Keep.Svn',
+    theme: 'light',
   };
+}
+
+function parseThemeMode(value: unknown): ThemeMode {
+  if (value === 'light' || value === 'dark' || value === 'system') {
+    return value;
+  }
+  return 'light';
 }
 
 export function appSettingsFromJson(json: Record<string, unknown>): AppSettings {
@@ -49,5 +60,6 @@ export function appSettingsFromJson(json: Record<string, unknown>): AppSettings 
       typeof json.updateRepoName === 'string'
         ? json.updateRepoName
         : defaults.updateRepoName,
+    theme: parseThemeMode(json.theme),
   };
 }

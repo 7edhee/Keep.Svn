@@ -117,14 +117,14 @@ export function MenuCustomizeScreen({
   };
 
   return (
-    <div className="relative flex h-full flex-col bg-[#f7f7f7] text-[#111111]">
-      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-black/8 px-3">
+    <div className="relative flex h-full flex-col bg-[#f7f7f7] text-[#111111] transition-colors duration-200 dark:bg-[#111215] dark:text-[#f5f5f7]">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-black/8 px-3 dark:border-white/10">
         <div className="flex min-w-0 items-center gap-1.5">
           <button
             type="button"
             onClick={onBack}
             aria-label="Back"
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#111111]/75 transition-colors hover:bg-black/5"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#111111]/75 transition-colors hover:bg-black/5 dark:text-white/75 dark:hover:bg-white/10"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
@@ -138,7 +138,7 @@ export function MenuCustomizeScreen({
             onClick={() => setResetConfirmOpen(true)}
             title="Reset"
             aria-label="Reset to defaults"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-[#737373] hover:bg-black/5 hover:text-[#111111]"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-[#737373] hover:bg-black/5 hover:text-[#111111] dark:text-white/55 dark:hover:bg-white/10 dark:hover:text-white"
           >
             <RotateCcw className="h-4 w-4" />
           </button>
@@ -147,8 +147,10 @@ export function MenuCustomizeScreen({
             onClick={handleSave}
             title="Save"
             aria-label="Save"
-            className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-black/5 ${
-              dirty ? 'text-[#E04726]' : 'text-[#737373]'
+            className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-black/5 dark:hover:bg-white/10 ${
+              dirty
+                ? 'text-[#E04726]'
+                : 'text-[#737373] dark:text-white/55'
             }`}
           >
             <Check className="h-5 w-5" />
@@ -159,10 +161,10 @@ export function MenuCustomizeScreen({
       <main className="flex-1 overflow-y-auto px-4 py-4">
         {loading ? (
           <div className="flex min-h-[220px] items-center justify-center">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#111111] border-t-transparent" />
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#111111] border-t-transparent dark:border-white dark:border-t-transparent" />
           </div>
         ) : (
-          <div className="divide-y divide-black/8">
+          <div className="divide-y divide-black/8 dark:divide-white/10">
             {items.map((item, index) => {
               const Icon = iconForName(item.iconName);
               return (
@@ -187,8 +189,10 @@ export function MenuCustomizeScreen({
                     type="button"
                     onClick={() => setIconTarget(item)}
                     aria-label={`Change icon for ${item.label}`}
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAE9E4] ${
-                      item.visible ? 'text-[#111111]' : 'text-[#999999]'
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAE9E4] dark:bg-white/10 ${
+                      item.visible
+                        ? 'text-[#111111] dark:text-white'
+                        : 'text-[#999999] dark:text-white/30'
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -205,8 +209,8 @@ export function MenuCustomizeScreen({
                     <div
                       className={`truncate text-sm font-semibold ${
                         item.visible
-                          ? 'text-[#111111]'
-                          : 'text-[#999999] line-through'
+                          ? 'text-[#111111] dark:text-white'
+                          : 'text-[#999999] line-through dark:text-white/30'
                       }`}
                     >
                       {item.label}
@@ -219,7 +223,7 @@ export function MenuCustomizeScreen({
                       onClick={() => moveItem(index, index - 1)}
                       disabled={index === 0}
                       aria-label={`Move ${item.label} up`}
-                      className="flex h-9 w-9 items-center justify-center rounded-full text-[#737373] hover:bg-black/5 disabled:opacity-25"
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-[#737373] hover:bg-black/5 disabled:opacity-25 dark:text-white/55 dark:hover:bg-white/10"
                     >
                       <ArrowUp className="h-3.5 w-3.5" />
                     </button>
@@ -228,7 +232,7 @@ export function MenuCustomizeScreen({
                       onClick={() => moveItem(index, index + 1)}
                       disabled={index === items.length - 1}
                       aria-label={`Move ${item.label} down`}
-                      className="flex h-9 w-9 items-center justify-center rounded-full text-[#737373] hover:bg-black/5 disabled:opacity-25"
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-[#737373] hover:bg-black/5 disabled:opacity-25 dark:text-white/55 dark:hover:bg-white/10"
                     >
                       <ArrowDown className="h-3.5 w-3.5" />
                     </button>
@@ -239,7 +243,7 @@ export function MenuCustomizeScreen({
                         setRenameValue(item.label);
                       }}
                       aria-label={`Rename ${item.label}`}
-                      className="flex h-9 w-9 items-center justify-center rounded-full text-[#737373] hover:bg-black/5"
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-[#737373] hover:bg-black/5 dark:text-white/55 dark:hover:bg-white/10"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -247,12 +251,12 @@ export function MenuCustomizeScreen({
                       type="button"
                       onClick={() => handleToggleVisible(item.id)}
                       aria-label={item.visible ? `Hide ${item.label}` : `Show ${item.label}`}
-                      className="flex h-9 w-9 items-center justify-center rounded-full text-[#737373] hover:bg-black/5"
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-[#737373] hover:bg-black/5 dark:text-white/55 dark:hover:bg-white/10"
                     >
                       {item.visible ? (
-                        <Eye className="h-4 w-4 text-[#111111]" />
+                        <Eye className="h-4 w-4 text-[#111111] dark:text-white" />
                       ) : (
-                        <EyeOff className="h-4 w-4 text-[#999999]" />
+                        <EyeOff className="h-4 w-4 text-[#999999] dark:text-white/30" />
                       )}
                     </button>
                   </div>
@@ -272,14 +276,14 @@ export function MenuCustomizeScreen({
             <button
               type="button"
               onClick={() => setRenameTarget(null)}
-              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5"
+              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5 dark:text-white/70 dark:hover:bg-white/10"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleConfirmRename}
-              className="min-h-[38px] rounded-full bg-[#111111] px-5 text-xs font-semibold text-white"
+              className="min-h-[38px] rounded-full bg-[#111111] px-5 text-xs font-semibold text-white dark:bg-white dark:text-[#111111]"
             >
               Save
             </button>
@@ -294,7 +298,7 @@ export function MenuCustomizeScreen({
           onKeyDown={(e) => {
             if (e.key === 'Enter') handleConfirmRename();
           }}
-          className="h-10 w-full rounded-xl border border-black/12 bg-[#f7f7f7] px-3 text-sm text-[#111111] focus:border-[#111111] focus:outline-none"
+          className="h-10 w-full rounded-xl border border-black/12 bg-[#f7f7f7] px-3 text-sm text-[#111111] focus:border-[#111111] focus:outline-none dark:border-white/12 dark:bg-[#111215] dark:text-white dark:focus:border-white"
         />
       </ModalDialog>
 
@@ -315,8 +319,8 @@ export function MenuCustomizeScreen({
                 aria-label={kMenuIconLabels[name] ?? name}
                 className={`flex min-h-[44px] items-center justify-center rounded-xl transition-colors ${
                   active
-                    ? 'bg-[#111111] text-white'
-                    : 'bg-[#EAE9E4] text-[#111111] hover:bg-[#dedcd6]'
+                    ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111]'
+                    : 'bg-[#EAE9E4] text-[#111111] hover:bg-[#dedcd6] dark:bg-white/10 dark:text-white dark:hover:bg-white/15'
                 }`}
               >
                 <Icon className="h-4.5 w-4.5" />
@@ -335,14 +339,14 @@ export function MenuCustomizeScreen({
             <button
               type="button"
               onClick={() => setResetConfirmOpen(false)}
-              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5"
+              className="min-h-[38px] rounded-full px-4 text-xs font-medium text-[#666666] hover:bg-black/5 dark:text-white/70 dark:hover:bg-white/10"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleConfirmReset}
-              className="min-h-[38px] rounded-full bg-[#111111] px-5 text-xs font-semibold text-white"
+              className="min-h-[38px] rounded-full bg-[#111111] px-5 text-xs font-semibold text-white dark:bg-white dark:text-[#111111]"
             >
               Reset
             </button>

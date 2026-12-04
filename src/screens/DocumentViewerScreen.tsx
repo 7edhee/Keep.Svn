@@ -92,14 +92,14 @@ export function DocumentViewerScreen({
   const typeLabel = doc.mimeType ?? (ext.length === 0 ? 'unknown' : ext);
 
   return (
-    <div className="flex h-full flex-col bg-[#f7f7f7] text-[#111111]">
-      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-black/8 px-3">
+    <div className="flex h-full flex-col bg-[#f7f7f7] text-[#111111] transition-colors duration-200 dark:bg-[#111215] dark:text-[#f5f5f7]">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-black/8 px-3 dark:border-white/10">
         <div className="flex min-w-0 items-center gap-1.5">
           <button
             type="button"
             onClick={onBack}
             aria-label="Back"
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#111111]/75 transition-colors hover:bg-black/5"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#111111]/75 transition-colors hover:bg-black/5 dark:text-white/75 dark:hover:bg-white/10"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
@@ -112,14 +112,14 @@ export function DocumentViewerScreen({
           onClick={handleDownload}
           title="Export"
           aria-label="Export file"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#111111]/75 transition-colors hover:bg-black/5"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#111111]/75 transition-colors hover:bg-black/5 dark:text-white/75 dark:hover:bg-white/10"
         >
           <Download className="h-4.5 w-4.5" />
         </button>
       </header>
 
       <main className="flex-1 space-y-5 overflow-y-auto px-4 py-4">
-        <dl className="space-y-1.5 border-b border-black/8 pb-4 text-xs">
+        <dl className="space-y-1.5 border-b border-black/8 pb-4 text-xs dark:border-white/10">
           <MetaRow label="File" value={doc.originalName} />
           <MetaRow label="Type" value={typeLabel} />
           <MetaRow label="Size" value={formatBytes(doc.sizeBytes)} tabular />
@@ -138,7 +138,7 @@ export function DocumentViewerScreen({
 
         {loading ? (
           <div className="flex min-h-[160px] items-center justify-center">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#111111] border-t-transparent" />
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#111111] border-t-transparent dark:border-white dark:border-t-transparent" />
           </div>
         ) : isImg && imageUrl && !imageFailed ? (
           <img
@@ -154,16 +154,16 @@ export function DocumentViewerScreen({
               Could not read file as text: {textError}
             </p>
           ) : (
-            <pre className="overflow-x-auto whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-[#222222] select-text">
+            <pre className="overflow-x-auto whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-[#222222] select-text dark:text-white/85">
               {textContent ?? ''}
             </pre>
           )
         ) : (
           <div className="py-6 text-center">
-            <p className="text-xs text-[#666666]">
+            <p className="text-xs text-[#666666] dark:text-white/60">
               No inline preview for this file type.
             </p>
-            <p className="mt-1 break-all text-[11px] text-[#999999]">
+            <p className="mt-1 break-all text-[11px] text-[#999999] dark:text-white/40">
               {doc.storedFileName}
             </p>
           </div>
@@ -184,9 +184,11 @@ function MetaRow({
 }) {
   return (
     <div className="flex items-start gap-2.5">
-      <dt className="w-20 shrink-0 text-[#737373]">{label}</dt>
+      <dt className="w-20 shrink-0 text-[#737373] dark:text-white/45">
+        {label}
+      </dt>
       <dd
-        className={`min-w-0 flex-1 break-words text-[#111111] ${
+        className={`min-w-0 flex-1 break-words text-[#111111] dark:text-white/90 ${
           tabular ? 'tabular-nums' : ''
         }`}
       >
