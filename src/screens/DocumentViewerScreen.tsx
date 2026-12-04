@@ -13,12 +13,14 @@ import { type DocumentStore } from '../services/documentStore';
 interface DocumentViewerScreenProps {
   store: DocumentStore;
   doc: StoredDocument;
+  folderName?: string | null;
   onBack: () => void;
 }
 
 export function DocumentViewerScreen({
   store,
   doc,
+  folderName = null,
   onBack,
 }: DocumentViewerScreenProps) {
   const [loading, setLoading] = useState(true);
@@ -122,6 +124,7 @@ export function DocumentViewerScreen({
           <MetaRow label="Type" value={typeLabel} />
           <MetaRow label="Size" value={formatBytes(doc.sizeBytes)} tabular />
           <MetaRow label="Added" value={formatTimestamp(doc.addedAt)} tabular />
+          {folderName && <MetaRow label="Folder" value={folderName} />}
           {doc.category && doc.category.length > 0 && (
             <MetaRow label="Category" value={doc.category} />
           )}

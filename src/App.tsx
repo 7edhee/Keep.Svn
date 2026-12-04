@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { type AppSettings, defaultAppSettings } from './models/appSettings';
 import { type MenuItemModel } from './models/menuItem';
-import { type StoredDocument } from './models/storedDocument';
+import {
+  type DocumentFolder,
+  type StoredDocument,
+} from './models/storedDocument';
 import { DocumentViewerScreen } from './screens/DocumentViewerScreen';
 import { DocumentsScreen } from './screens/DocumentsScreen';
 import { HomeScreen } from './screens/HomeScreen';
@@ -13,7 +16,11 @@ import { settingsService } from './services/settingsService';
 
 type RouteState =
   | { screen: 'home' }
-  | { screen: 'documents'; autoAddMode?: 'sheet' | 'file' | 'note' }
+  | {
+      screen: 'documents';
+      autoAddMode?: 'sheet' | 'file' | 'note' | 'folder';
+      initialFolderId?: string | null;
+    }
   | { screen: 'viewer'; doc: StoredDocument }
   | { screen: 'customize'; returnTo: 'home' | 'settings' }
   | { screen: 'update' }
@@ -24,17 +31,21 @@ export function App() {
   const [settings, setSettings] = useState<AppSettings>(defaultAppSettings);
   const [loading, setLoading] = useState(true);
   const [docs, setDocs] = useState<StoredDocument[]>([]);
+  const [folders, setFolders] = useState<DocumentFolder[]>([]);
   const [totalBytes, setTotalBytes] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
 
   const refreshStats = useCallback(async () => {
-    const [loadedSettings, loadedDocs, bytes] = await Promise.all([
-      settingsService.load(),
-      documentStore.list(),
-      documentStore.totalBytes(),
-    ]);
+    const [loadedSettings, loadedDocs, loadedFolders, bytes] =
+      await Promise.all([
+        settingsService.load(),
+        documentStore.list(),
+        documentStore.listFolders(),
+        documentStore.totalBytes(),
+      ]);
     setSettings(loadedSettings);
     setDocs(loadedDocs);
+    setFolders(loadedFolders);
     setTotalBytes(bytes);
     setLoading(false);
   }, []);
@@ -80,6 +91,11 @@ export function App() {
     }
   };
 
+  const viewerFolderName =
+    route.screen === 'viewer' && route.doc.folderId
+      ? folders.find((f) => f.id === route.doc.folderId)?.name ?? null
+      : null;
+
   return (
     <div className="flex min-h-dvh w-full items-center justify-center bg-[#ececec] sm:p-4">
       <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#f7f7f7] text-[#111111] sm:h-[min(860px,calc(100dvh-2rem))] sm:max-w-[412px] sm:rounded-[38px] sm:border sm:border-black/10 sm:shadow-[0_24px_70px_rgba(0,0,0,0.12)]">
@@ -88,14 +104,21 @@ export function App() {
             settings={settings}
             loading={loading}
             docs={docs}
+            folders={folders}
             totalBytes={totalBytes}
             onSelectMenuItem={handleSelectMenuItem}
             onOpenDocument={(doc) => setRoute({ screen: 'viewer', doc })}
+            onOpenFolder={(folderId) =>
+              setRoute({ screen: 'documents', initialFolderId: folderId })
+            }
             onQuickAddFile={() =>
               setRoute({ screen: 'documents', autoAddMode: 'file' })
             }
             onQuickAddNote={() =>
               setRoute({ screen: 'documents', autoAddMode: 'note' })
+            }
+            onQuickNewFolder={() =>
+              setRoute({ screen: 'documents', autoAddMode: 'folder' })
             }
             onOpenCustomize={() =>
               setRoute({ screen: 'customize', returnTo: 'home' })
@@ -108,6 +131,7 @@ export function App() {
           <DocumentsScreen
             store={documentStore}
             autoAddMode={route.autoAddMode}
+            initialFolderId={route.initialFolderId}
             onBack={goHome}
             onOpenDocument={(doc) => setRoute({ screen: 'viewer', doc })}
             onVaultChanged={refreshStats}
@@ -119,7 +143,13 @@ export function App() {
           <DocumentViewerScreen
             store={documentStore}
             doc={route.doc}
-            onBack={() => setRoute({ screen: 'documents' })}
+            folderName={viewerFolderName}
+            onBack={() =>
+              setRoute({
+                screen: 'documents',
+                initialFolderId: route.doc.folderId ?? null,
+              })
+            }
           />
         )}
 

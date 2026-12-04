@@ -1,3 +1,10 @@
+export interface DocumentFolder {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface StoredDocument {
   id: string;
   title: string;
@@ -10,6 +17,7 @@ export interface StoredDocument {
   tags: string[];
   note: string | null;
   category: string | null;
+  folderId?: string | null;
 }
 
 const IMAGE_EXTENSIONS = new Set([

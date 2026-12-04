@@ -1,27 +1,44 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpToLine,
   ChevronDown,
+  ChevronRight,
+  File as FileIcon,
   FilePlus2,
+  FileText,
+  Folder,
+  FolderPlus,
+  Image as ImageIcon,
   Paperclip,
   Plus,
   RotateCcw,
+  Search,
+  X,
 } from 'lucide-react';
 import { BottomSheet } from '../components/ModalDialog';
 import { type AppSettings } from '../models/appSettings';
 import { type MenuItemModel, iconForName } from '../models/menuItem';
-import { type StoredDocument, formatBytes } from '../models/storedDocument';
+import {
+  type DocumentFolder,
+  type StoredDocument,
+  formatBytes,
+  isImageDocument,
+  isTextDocument,
+} from '../models/storedDocument';
 import { APP_VERSION } from '../services/updateService';
 
 interface HomeScreenProps {
   settings: AppSettings;
   loading: boolean;
   docs: StoredDocument[];
+  folders: DocumentFolder[];
   totalBytes: number;
   onSelectMenuItem: (item: MenuItemModel) => void;
   onOpenDocument: (doc: StoredDocument) => void;
+  onOpenFolder: (folderId: string) => void;
   onQuickAddFile: () => void;
   onQuickAddNote: () => void;
+  onQuickNewFolder: () => void;
   onOpenCustomize: () => void;
   onOpenSettings: () => void;
 }
@@ -172,11 +189,14 @@ export function HomeScreen({
   settings,
   loading,
   docs,
+  folders,
   totalBytes,
   onSelectMenuItem,
   onOpenDocument,
+  onOpenFolder,
   onQuickAddFile,
   onQuickAddNote,
+  onQuickNewFolder,
   onOpenCustomize,
   onOpenSettings,
 }: HomeScreenProps) {
@@ -190,6 +210,9 @@ export function HomeScreen({
   const [dragOffsetPx, setDragOffsetPx] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [addSheetOpen, setAddSheetOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [searchFocused, setSearchFocused] = useState(false);
 
   const dragStartY = useRef<number | null>(null);
   const wheelLockRef = useRef<number>(0);
@@ -198,8 +221,89 @@ export function HomeScreen({
   const activeIndex = count > 0 ? ((step % count) + count) % count : 0;
   const latestDoc = docs[0] ?? null;
 
+  const folderMap = useMemo(() => {
+    const map = new Map<string, DocumentFolder>();
+    for (const f of folders) map.set(f.id, f);
+    return map;
+  }, [folders]);
+
+  const folderDocCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const d of docs) {
+      if (!d.folderId) continue;
+      counts.set(d.folderId, (counts.get(d.folderId) ?? 0) + 1);
+    }
+    return counts;
+  }, [docs]);
+
+  const allTags = useMemo(() => {
+    const tagSet = new Set<string>();
+    for (const d of docs) {
+      for (const t of d.tags) {
+        const trimmed = t.trim();
+        if (trimmed.length > 0) tagSet.add(trimmed);
+      }
+    }
+    return Array.from(tagSet).sort((a, b) => a.localeCompare(b));
+  }, [docs]);
+
+  useEffect(() => {
+    if (selectedTag && !allTags.includes(selectedTag)) {
+      setSelectedTag(null);
+    }
+  }, [allTags, selectedTag]);
+
+  const isSearching = searchQuery.trim().length > 0 || selectedTag !== null;
+
+  const filteredFolders = useMemo(() => {
+    if (selectedTag !== null) return [];
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return folders.filter((f) => f.name.toLowerCase().includes(q));
+  }, [folders, searchQuery, selectedTag]);
+
+  const filteredDocs = useMemo(() => {
+    const rawQuery = searchQuery.trim().toLowerCase();
+    const q = rawQuery.startsWith('#') ? rawQuery.slice(1) : rawQuery;
+    return docs.filter((doc) => {
+      if (
+        selectedTag !== null &&
+        !doc.tags.some((t) => t.trim() === selectedTag)
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      const matchesTitle = doc.title.toLowerCase().includes(q);
+      const matchesTag = doc.tags.some((t) => t.toLowerCase().includes(q));
+      const folderName = doc.folderId
+        ? (folderMap.get(doc.folderId)?.name ?? '').toLowerCase()
+        : '';
+      const matchesFolder = folderName.includes(q);
+      return matchesTitle || matchesTag || matchesFolder;
+    });
+  }, [docs, searchQuery, selectedTag, folderMap]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')
+      ) {
+        if (e.key === 'Escape') {
+          setSearchQuery('');
+          setSelectedTag(null);
+          target.blur();
+        }
+        return;
+      }
+      if (isSearching) {
+        if (e.key === 'Escape') {
+          setSearchQuery('');
+          setSelectedTag(null);
+        }
+        return;
+      }
       if (count <= 1) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
         setStep((s) => s + 1);
@@ -209,7 +313,7 @@ export function HomeScreen({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [count]);
+  }, [count, isSearching]);
 
   const circulateBy = (delta: number) => {
     if (count <= 1) return;
@@ -222,7 +326,10 @@ export function HomeScreen({
         return {
           metric: `${docs.length}`,
           unit: docs.length === 1 ? 'doc' : 'docs',
-          right: formatBytes(totalBytes),
+          right:
+            folders.length > 0
+              ? `${folders.length} ${folders.length === 1 ? 'folder' : 'folders'} · ${formatBytes(totalBytes)}`
+              : formatBytes(totalBytes),
         };
       case 'add':
         return {
@@ -302,7 +409,7 @@ export function HomeScreen({
           {menuOpen && (
             <div
               onClick={(e) => e.stopPropagation()}
-              className="absolute right-0 top-12 z-40 w-44 rounded-2xl border border-black/10 bg-white py-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.12)]"
+              className="absolute right-0 top-12 z-40 w-48 rounded-2xl border border-black/10 bg-white py-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.12)]"
             >
               {latestDoc && (
                 <button
@@ -316,6 +423,20 @@ export function HomeScreen({
                   <span className="truncate">Latest: {latestDoc.title}</span>
                 </button>
               )}
+              {folders.slice(0, 4).map((folder) => (
+                <button
+                  key={folder.id}
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenFolder(folder.id);
+                  }}
+                  className="flex min-h-[38px] w-full items-center gap-2 px-4 text-left text-xs font-medium text-[#111111] hover:bg-black/[0.04]"
+                >
+                  <Folder className="h-3.5 w-3.5 shrink-0 text-[#737373]" />
+                  <span className="truncate">{folder.name}</span>
+                </button>
+              ))}
               <button
                 type="button"
                 onClick={() => {
@@ -341,10 +462,197 @@ export function HomeScreen({
         </div>
       </header>
 
-      {/* Vertical Layered Circulating Card Stack */}
-      <main className="relative z-10 flex flex-1 items-center justify-center px-4">
+      {/* Global Search Bar */}
+      <div className="relative z-20 shrink-0 px-6 pb-1 pt-3.5">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a8a8f]" />
+          <input
+            type="text"
+            value={searchQuery}
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setSearchFocused(false)}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search by title or tag"
+            aria-label="Search documents by title or content tags"
+            className="h-10 w-full rounded-full border border-black/10 bg-white pl-10 pr-9 text-sm text-[#111111] placeholder:text-[#9a9aa0] focus:border-[#111111] focus:outline-none"
+          />
+          {isSearching && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedTag(null);
+              }}
+              aria-label="Clear search"
+              className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#737373] hover:bg-black/5 hover:text-[#111111]"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+
+        {allTags.length > 0 && (searchFocused || isSearching) && (
+          <div className="mt-2 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => setSelectedTag(null)}
+              className={`min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-3 text-xs transition-colors ${
+                selectedTag === null
+                  ? 'bg-[#111111] font-semibold text-white'
+                  : 'text-[#666666] hover:bg-black/5 hover:text-[#111111]'
+              }`}
+            >
+              All tags
+            </button>
+            {allTags.map((tag) => {
+              const active = selectedTag === tag;
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => setSelectedTag(active ? null : tag)}
+                  className={`min-h-[30px] shrink-0 whitespace-nowrap rounded-full px-3 text-xs transition-colors ${
+                    active
+                      ? 'bg-[#E04726] font-semibold text-white'
+                      : 'text-[#666666] hover:bg-black/5 hover:text-[#111111]'
+                  }`}
+                >
+                  #{tag}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Main Content: Global Search Results OR Vertical Circulating Card Stack */}
+      <main
+        className={`relative z-10 flex min-h-0 flex-1 ${
+          isSearching
+            ? 'flex-col overflow-y-auto px-6 pb-2 pt-3'
+            : 'items-center justify-center px-4'
+        }`}
+      >
         {loading ? (
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#111111] border-t-transparent" />
+          <div className="m-auto h-6 w-6 animate-spin rounded-full border-2 border-[#111111] border-t-transparent" />
+        ) : isSearching ? (
+          <div className="flex flex-1 flex-col">
+            <div className="mb-2 flex items-center justify-between text-xs text-[#737373]">
+              <span className="tabular-nums">
+                {filteredFolders.length + filteredDocs.length}{' '}
+                {filteredFolders.length + filteredDocs.length === 1
+                  ? 'result'
+                  : 'results'}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedTag(null);
+                }}
+                className="font-medium text-[#111111] hover:underline"
+              >
+                Done
+              </button>
+            </div>
+
+            {filteredFolders.length === 0 && filteredDocs.length === 0 ? (
+              <div className="flex flex-1 flex-col items-center justify-center gap-3 py-10 text-center">
+                <p className="text-xs text-[#737373]">
+                  {docs.length === 0 && folders.length === 0
+                    ? 'No documents stored yet.'
+                    : 'No folders or documents match your search.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSelectedTag(null);
+                  }}
+                  className="min-h-[38px] rounded-full border border-black/12 bg-white px-4 text-xs font-medium text-[#111111] hover:bg-black/[0.03]"
+                >
+                  Back to cards
+                </button>
+              </div>
+            ) : (
+              <div className="divide-y divide-black/8">
+                {filteredFolders.map((folder) => {
+                  const docCount = folderDocCounts.get(folder.id) ?? 0;
+                  return (
+                    <button
+                      key={`folder-${folder.id}`}
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setSelectedTag(null);
+                        onOpenFolder(folder.id);
+                      }}
+                      className="flex min-h-[60px] w-full items-center gap-3 py-2 text-left transition-colors hover:bg-black/[0.02]"
+                    >
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E3E1DB]">
+                        <Folder className="h-4 w-4 text-[#111111]" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-semibold text-[#111111]">
+                          {folder.name}
+                        </div>
+                        <div className="mt-0.5 truncate text-xs text-[#737373] tabular-nums">
+                          Folder · {docCount} {docCount === 1 ? 'doc' : 'docs'}
+                        </div>
+                      </div>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-[#9a9aa0]" />
+                    </button>
+                  );
+                })}
+                {filteredDocs.map((doc) => {
+                  const Icon = isImageDocument(doc)
+                    ? ImageIcon
+                    : isTextDocument(doc)
+                      ? FileText
+                      : FileIcon;
+                  const metaParts = [formatBytes(doc.sizeBytes)];
+                  if (doc.folderId) {
+                    const fName = folderMap.get(doc.folderId)?.name;
+                    if (fName) metaParts.push(fName);
+                  }
+                  if (doc.tags.length > 0) metaParts.push(doc.tags.join(', '));
+                  if (doc.category && doc.category.length > 0) {
+                    metaParts.push(doc.category);
+                  }
+                  return (
+                    <button
+                      key={doc.id}
+                      type="button"
+                      onClick={() => onOpenDocument(doc)}
+                      className="flex min-h-[60px] w-full items-center gap-3 py-2 text-left transition-colors hover:bg-black/[0.02]"
+                    >
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAE9E4]">
+                        <Icon
+                          className={`h-4 w-4 ${
+                            isImageDocument(doc)
+                              ? 'text-[#E04726]'
+                              : isTextDocument(doc)
+                                ? 'text-[#111111]'
+                                : 'text-[#737373]'
+                          }`}
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-semibold text-[#111111]">
+                          {doc.title}
+                        </div>
+                        <div className="mt-0.5 truncate text-xs text-[#737373] tabular-nums">
+                          {metaParts.join(' · ')}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         ) : count === 0 ? (
           <div className="flex flex-col items-center gap-3 text-center">
             <p className="text-sm text-[#737373]">No visible cards.</p>
@@ -358,7 +666,7 @@ export function HomeScreen({
           </div>
         ) : (
           <div
-            className="relative h-[430px] w-full touch-none select-none"
+            className="relative h-[385px] w-full touch-none select-none"
             onPointerDown={(e) => {
               dragStartY.current = e.clientY;
               setDragging(true);
@@ -549,6 +857,17 @@ export function HomeScreen({
           >
             <FilePlus2 className="h-4.5 w-4.5 text-[#E04726]" />
             <span>New note</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setAddSheetOpen(false);
+              onQuickNewFolder();
+            }}
+            className="flex min-h-[52px] w-full items-center gap-3.5 px-6 text-left text-sm font-medium text-[#111111] hover:bg-black/[0.03]"
+          >
+            <FolderPlus className="h-4.5 w-4.5 text-[#E04726]" />
+            <span>New folder</span>
           </button>
         </div>
       </BottomSheet>

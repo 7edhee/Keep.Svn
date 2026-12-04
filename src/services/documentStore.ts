@@ -1,9 +1,10 @@
-import type { StoredDocument } from '../models/storedDocument';
+import type { DocumentFolder, StoredDocument } from '../models/storedDocument';
 
 const DB_NAME = 'keep_svn_vault';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const DOCS_STORE = 'documents';
 const FILES_STORE = 'files';
+const FOLDERS_STORE = 'folders';
 
 function sanitizeFileName(name: string): string {
   const cleaned = name.replace(/[^a-zA-Z0-9._-]+/g, '_');
@@ -25,6 +26,7 @@ export interface AddBytesInput {
   tags?: string[];
   note?: string | null;
   category?: string | null;
+  folderId?: string | null;
 }
 
 /**
@@ -34,6 +36,7 @@ export interface AddBytesInput {
 export class DocumentStore {
   private memoryDocs = new Map<string, StoredDocument>();
   private memoryFiles = new Map<string, Uint8Array>();
+  private memoryFolders = new Map<string, DocumentFolder>();
   private dbPromise: Promise<IDBDatabase | null> | null = null;
 
   private openDb(): Promise<IDBDatabase | null> {
@@ -53,6 +56,9 @@ export class DocumentStore {
           }
           if (!db.objectStoreNames.contains(FILES_STORE)) {
             db.createObjectStore(FILES_STORE);
+          }
+          if (!db.objectStoreNames.contains(FOLDERS_STORE)) {
+            db.createObjectStore(FOLDERS_STORE, { keyPath: 'id' });
           }
         };
         request.onsuccess = () => resolve(request.result);
@@ -87,6 +93,118 @@ export class DocumentStore {
     );
   }
 
+  async listFolders(): Promise<DocumentFolder[]> {
+    const db = await this.openDb();
+    let folders: DocumentFolder[];
+    if (!db) {
+      folders = Array.from(this.memoryFolders.values());
+    } else {
+      folders = await new Promise<DocumentFolder[]>((resolve) => {
+        try {
+          const tx = db.transaction(FOLDERS_STORE, 'readonly');
+          const store = tx.objectStore(FOLDERS_STORE);
+          const req = store.getAll();
+          req.onsuccess = () => resolve((req.result as DocumentFolder[]) ?? []);
+          req.onerror = () => resolve([]);
+        } catch {
+          resolve([]);
+        }
+      });
+    }
+    return folders.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  async createFolder(name: string): Promise<DocumentFolder> {
+    const cleanName = name.trim().length === 0 ? 'Untitled' : name.trim();
+    const nowIso = new Date().toISOString();
+    const folder: DocumentFolder = {
+      id: generateId(),
+      name: cleanName,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    const db = await this.openDb();
+    if (!db) {
+      this.memoryFolders.set(folder.id, folder);
+      return folder;
+    }
+
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(FOLDERS_STORE, 'readwrite');
+      tx.objectStore(FOLDERS_STORE).put(folder);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error('Failed to create folder'));
+    });
+
+    return folder;
+  }
+
+  async renameFolder(id: string, name: string): Promise<DocumentFolder | null> {
+    const cleanName = name.trim();
+    if (cleanName.length === 0) return null;
+
+    const db = await this.openDb();
+    if (!db) {
+      const existing = this.memoryFolders.get(id);
+      if (!existing) return null;
+      const updated: DocumentFolder = {
+        ...existing,
+        name: cleanName,
+        updatedAt: new Date().toISOString(),
+      };
+      this.memoryFolders.set(id, updated);
+      return updated;
+    }
+
+    const folders = await this.listFolders();
+    const existing = folders.find((f) => f.id === id);
+    if (!existing) return null;
+    const updated: DocumentFolder = {
+      ...existing,
+      name: cleanName,
+      updatedAt: new Date().toISOString(),
+    };
+
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(FOLDERS_STORE, 'readwrite');
+      tx.objectStore(FOLDERS_STORE).put(updated);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error('Failed to rename folder'));
+    });
+
+    return updated;
+  }
+
+  async deleteFolder(id: string): Promise<void> {
+    const docs = await this.list();
+    const affected = docs.filter((d) => d.folderId === id);
+
+    const db = await this.openDb();
+    if (!db) {
+      for (const doc of affected) {
+        this.memoryDocs.set(doc.id, { ...doc, folderId: null });
+      }
+      this.memoryFolders.delete(id);
+      return;
+    }
+
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction([FOLDERS_STORE, DOCS_STORE], 'readwrite');
+      tx.objectStore(FOLDERS_STORE).delete(id);
+      const docStore = tx.objectStore(DOCS_STORE);
+      for (const doc of affected) {
+        docStore.put({
+          ...doc,
+          folderId: null,
+          updatedAt: new Date().toISOString(),
+        });
+      }
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error('Failed to delete folder'));
+    });
+  }
+
   async addBytes(input: AddBytesInput): Promise<StoredDocument> {
     const id = generateId();
     const safeOriginal = sanitizeFileName(input.originalName);
@@ -108,6 +226,7 @@ export class DocumentStore {
       tags: input.tags ? [...input.tags] : [],
       note: input.note ?? null,
       category: input.category ?? null,
+      folderId: input.folderId ?? null,
     };
 
     const db = await this.openDb();
@@ -128,7 +247,11 @@ export class DocumentStore {
     return doc;
   }
 
-  async addNote(title: string, content: string): Promise<StoredDocument> {
+  async addNote(
+    title: string,
+    content: string,
+    folderId: string | null = null,
+  ): Promise<StoredDocument> {
     const safeTitle = title.trim().length === 0 ? 'note' : title.trim();
     const fileName = `${sanitizeFileName(safeTitle)}.txt`;
     const bytes = new TextEncoder().encode(content);
@@ -137,6 +260,7 @@ export class DocumentStore {
       bytes,
       mimeType: 'text/plain',
       title: safeTitle,
+      folderId,
     });
   }
 
@@ -216,6 +340,10 @@ export class DocumentStore {
     return this.update(id, (d) => ({ ...d, category }));
   }
 
+  setFolder(id: string, folderId: string | null): Promise<StoredDocument | null> {
+    return this.update(id, (d) => ({ ...d, folderId }));
+  }
+
   async delete(id: string): Promise<void> {
     const db = await this.openDb();
     if (!db) {
@@ -245,12 +373,17 @@ export class DocumentStore {
     if (!db) {
       this.memoryDocs.clear();
       this.memoryFiles.clear();
+      this.memoryFolders.clear();
       return;
     }
     await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction([DOCS_STORE, FILES_STORE], 'readwrite');
+      const tx = db.transaction(
+        [DOCS_STORE, FILES_STORE, FOLDERS_STORE],
+        'readwrite',
+      );
       tx.objectStore(DOCS_STORE).clear();
       tx.objectStore(FILES_STORE).clear();
+      tx.objectStore(FOLDERS_STORE).clear();
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error ?? new Error('Failed to clear vault'));
     });
