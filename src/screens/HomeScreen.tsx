@@ -277,7 +277,7 @@ export function HomeScreen({
       {/* Editorial Two-Line Header */}
       <header className="relative z-30 flex shrink-0 items-start justify-between px-6 pt-7">
         <h1 className="text-[28px] font-bold leading-[1.06] tracking-[-0.03em] text-[#111111]">
-          <span className="block">Manage</span>
+          <span className="block">Keep.Svn</span>
           <span className="block text-[#A3A3A8]">Your Docs</span>
         </h1>
 

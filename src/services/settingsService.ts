@@ -4,7 +4,7 @@ import {
   defaultAppSettings,
 } from '../models/appSettings';
 
-const STORAGE_KEY = 'offline_personal_docs_settings_v1';
+const STORAGE_KEY = 'keep_svn_settings_v1';
 
 export class SettingsService {
   async load(): Promise<AppSettings> {

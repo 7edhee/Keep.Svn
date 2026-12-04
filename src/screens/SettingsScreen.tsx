@@ -154,7 +154,7 @@ export function SettingsScreen({
             </section>
 
             <section className="border-t border-black/8 pt-5 text-xs leading-relaxed text-[#737373]">
-              Offline Docs {APP_VERSION}+{APP_BUILD} · No accounts, no cloud sync.
+              Keep.Svn {APP_VERSION}+{APP_BUILD} · No accounts, no cloud sync.
             </section>
           </div>
         )}

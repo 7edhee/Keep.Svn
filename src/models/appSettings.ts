@@ -14,7 +14,7 @@ export function defaultAppSettings(): AppSettings {
   return {
     menuItems: defaultMenuItems(),
     updateRepoOwner: '7edhee',
-    updateRepoName: 'offline-personal-docs',
+    updateRepoName: 'Keep.Svn',
   };
 }
 

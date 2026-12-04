@@ -1,6 +1,6 @@
 import type { StoredDocument } from '../models/storedDocument';
 
-const DB_NAME = 'offline_personal_docs_vault';
+const DB_NAME = 'keep_svn_vault';
 const DB_VERSION = 1;
 const DOCS_STORE = 'documents';
 const FILES_STORE = 'files';

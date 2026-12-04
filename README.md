@@ -1,4 +1,4 @@
-# Offline Docs — Personal Document Vault
+# Keep.Svn — Personal Document Vault
 
 An offline-first **React + TypeScript** web application for storing personal documents locally in the browser. Built around a simple promise:
 
@@ -9,7 +9,7 @@ An offline-first **React + TypeScript** web application for storing personal doc
 ## Features
 
 - **Store personal documents** — import any file type (PDF, images, text, etc.);
-  files are copied into browser-private **IndexedDB** storage (`offline_personal_docs_vault`).
+  files are copied into browser-private **IndexedDB** storage (`keep_svn_vault`).
   Add plain-text notes too.
 - **Offline-first** — no network is required for anything except checking for
   app updates. No login, no sync, no telemetry.
