@@ -1,70 +1,90 @@
-# Keep.Svn — Personal Document Vault
+# Keep.Svn — Personal Document Vault (Flutter / Android · iOS)
 
-An offline-first **React + TypeScript** web application for storing personal documents locally in the browser. Built around a simple promise:
+This branch contains a **native Flutter** rewrite of the Keep.Svn UI: the same
+design and behaviour as the React version, but built with **Dart** for
+**Android and iOS** from a single codebase.
 
-> **Your files stay on your device. No account. No cloud. No analytics.**
-> The app works **fully offline** — the only feature that ever touches the
-> internet is the optional **Update** check, which reads GitHub Releases.
+> **Offline-first.** Files stay in app-private storage on the device.
+> No account. No cloud. No analytics. The only feature that uses the internet
+> is the **Update** screen, which checks GitHub Releases.
 
 ## Features
 
-- **Store personal documents** — import any file type (PDF, images, text, etc.);
-  files are copied into browser-private **IndexedDB** storage (`keep_svn_vault`).
-  Add plain-text notes too.
-- **Offline-first** — no network is required for anything except checking for
-  app updates. No login, no sync, no telemetry.
-- **Browse & search** — search across title, original name, tags, category, and
-  notes; rename; tag; categorize; attach a note; delete.
-- **Inline preview** — images render inline; text/code/JSON/CSV files are shown
-  as text; other types show metadata.
-- **Customizable menu** — reorder (drag & drop or move controls), show/hide,
-  rename, and change the icon of every menu entry; reset to defaults. Persisted
-  locally in `localStorage`.
-- **Update menu (GitHub Releases)** — checks
-  `https://api.github.com/repos/<owner>/<repo>/releases/latest` for a newer
-  version than the running app, shows release notes, and links to release assets.
-  The GitHub repo (owner + name) is configurable in **Settings**.
-- **Light & dark** themes following your system preference.
+- **Offline document vault** — import any file type or create text notes.
+  Files are copied into `<appSupport>/keep_svn_vault/files/` with a JSON index.
+- **Folders** — create, rename, delete folders; move documents in/out of them.
+  Deleting a folder unfiles its documents instead of deleting them.
+- **Browse & search** — search by title, tag, folder, note or category; rename;
+  tag; categorize; attach notes; export; delete.
+- **Inline preview** — images and text/code files render inline.
+- **Customizable menu** — drag or use arrows to reorder, show/hide, rename and
+  re-icon every menu entry; reset to defaults. Saved locally as JSON.
+- **Update menu** — calls
+  `https://api.github.com/repos/7edhee/Keep.Svn/releases/latest`, compares
+  semver versions, shows release notes and links to the release / assets.
+  The repository owner/name can be changed in Settings.
+- **Themes** — light, dark and system, with the same colour palette as the web UI.
+- **No external assets** — no web fonts or remote images; works offline.
+
+## Requirements
+
+- Flutter **3.50+** (Dart **3.14+**)
+- Android SDK / JDK for Android builds; Xcode on macOS for iOS builds
 
 ## Getting started
 
 ```bash
-npm install
-npm run dev
+flutter pub get
+flutter run      # pick an Android device/emulator or iOS simulator
 ```
 
-## Building & linting
+## Build
 
 ```bash
-npm run lint
-npm run build
+flutter analyze
+flutter test
+
+flutter build apk --release            # Android APK
+flutter build appbundle --release      # Play Store bundle
+flutter build ios --release            # macOS + Xcode (configure signing)
 ```
+
+Android uses the system file picker (Storage Access Framework), so documents
+are copied into the app sandbox without broad storage permissions. The only
+Android permission added is `INTERNET` for the update check. No special iOS
+permissions are needed for picking files.
 
 ## Project structure
 
 ```
-src/
-  App.tsx                        Navigation shell & system theme sync
-  main.tsx                       React DOM entry point
-  index.css                      Tailwind CSS v4 & typography setup
-  components/
-    ModalDialog.tsx              Accessible dialog & bottom sheet primitives
-  models/
-    appSettings.ts               AppSettings model & JSON normalization
-    menuItem.ts                  MenuItemModel, default entries, icon map
-    storedDocument.ts            StoredDocument model & file type detection
+lib/
+  main.dart                 App entry
+  app.dart                  Navigation shell, theme, toast
+  theme.dart                Palette + card themes from the web design
+  models/                   AppSettings, MenuItemModel, StoredDocument, DocumentFolder
   services/
-    documentStore.ts             Offline vault (IndexedDB + in-memory fallback)
-    settingsService.ts           LocalStorage persistence for settings
-    updateService.ts             GitHub Releases check & semver compare
-  screens/
-    HomeScreen.tsx               Customizable menu grid
-    DocumentsScreen.tsx          Search, import files, notes, metadata actions
-    DocumentViewerScreen.tsx     Metadata & inline image/text preview
-    MenuCustomizeScreen.tsx      Reorder, rename, show/hide, pick icons, reset
-    UpdateScreen.tsx             GitHub Releases version check
-    SettingsScreen.tsx           Menu link, GitHub source, storage stats/wipe
+    document_store.dart     Offline vault + folders (file copies + JSON index)
+    settings_service.dart   settings.json (atomic writes)
+    update_service.dart     GitHub Releases check + semver compare
+  screens/                  Home, Documents, Viewer, Customize, Update, Settings
+  widgets/                  Dialogs/bottom sheet + card artwork painter
+test/                       Unit tests (no device required)
 ```
+
+## Privacy & security
+
+- No at-rest encryption: files live in the app sandbox; rely on device lock
+  and full-disk encryption.
+- No network access except the user-triggered update check.
+- No analytics, crash reporting, accounts or cloud sync.
+
+## Release flow
+
+The app version is `1.0.0` (`kAppVersion` in `lib/services/update_service.dart`
+and `version:` in `pubspec.yaml`). GitHub release `v1.0.0` exists at
+https://github.com/7edhee/Keep.Svn/releases/tag/v1.0.0.
+Publish a new tag like `v1.1.0` after bumping both values so the update menu
+detects it.
 
 ## License
 

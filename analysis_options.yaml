@@ -1,0 +1,16 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    # Flutter 3.50 still ships material.dart but marks it deprecated in favour
+    # of the new material_ui package; keep the classic import for now.
+    deprecated_member_use: ignore
+    unnecessary_underscores: ignore
