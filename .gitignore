@@ -18,6 +18,7 @@ coverage/
 .DS_Store
 
 # Android
+android/build/
 android/.gradle/
 android/app/build/
 android/local.properties
