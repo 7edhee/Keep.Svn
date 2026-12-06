@@ -36,7 +36,12 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
 
   Future<void> _export(String path) async {
     try {
-      await Share.shareFiles(<String>[path], subject: widget.doc.title);
+      await SharePlus.instance.share(
+        ShareParams(
+          files: <XFile>[XFile(path)],
+          subject: widget.doc.title,
+        ),
+      );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

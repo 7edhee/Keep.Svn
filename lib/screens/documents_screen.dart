@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
@@ -140,18 +138,10 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
   Future<void> _pickFiles() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
-        allowMultiple: true,
-        withData: true,
-        type: FileType.any,
-      );
-      if (result == null) return;
-      for (final PlatformFile f in result.files) {
-        List<int>? bytes = f.bytes;
-        if (bytes == null && f.path != null) {
-          bytes = await File(f.path!).readAsBytes();
-        }
-        if (bytes == null) continue;
+      final files = await FilePicker.pickFiles(type: FileType.any);
+      if (files.isEmpty || !mounted) return;
+      for (final PlatformFile f in files) {
+        final bytes = await f.readAsBytes();
         await widget.store.addBytes(
           originalName: f.name.isEmpty ? 'file' : f.name,
           bytes: bytes,
