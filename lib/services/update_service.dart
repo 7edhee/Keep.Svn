@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
-const String kAppVersion = '1.1.0';
+const String kAppVersion = '1.1.1';
 const String kAppBuild = '1';
 
 class ReleaseAsset {
@@ -80,7 +80,7 @@ class UpdateService {
             headers: <String, String>{
               'Accept': 'application/vnd.github+json',
               'X-GitHub-Api-Version': '2022-11-28',
-              'User-Agent': 'keep-svn-update-check',
+              'User-Agent': 'keepsvn-update-check',
             },
           )
           .timeout(timeout);

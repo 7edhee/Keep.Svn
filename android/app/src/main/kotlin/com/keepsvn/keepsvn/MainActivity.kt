@@ -1,4 +1,4 @@
-package com.keepsvn.keep_svn
+package com.keepsvn.keepsvn
 
 import io.flutter.embedding.android.FlutterActivity
 

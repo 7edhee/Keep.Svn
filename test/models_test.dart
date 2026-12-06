@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keep_svn/models/app_settings.dart';
-import 'package:keep_svn/models/menu_item.dart';
-import 'package:keep_svn/models/stored_document.dart';
+import 'package:keepsvn/models/app_settings.dart';
+import 'package:keepsvn/models/menu_item.dart';
+import 'package:keepsvn/models/stored_document.dart';
 
 void main() {
   test('default menu contains all customizable entries in order', () {

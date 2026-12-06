@@ -11,7 +11,7 @@ design and behaviour as the React version, but built with **Dart** for
 ## Features
 
 - **Offline document vault** — import any file type or create text notes.
-  Files are copied into `<appSupport>/keep_svn_vault/files/` with a JSON index.
+  Files are copied into `<appSupport>/keepsvn_vault/files/` with a JSON index.
 - **Folders** — create, rename, delete folders; move documents in/out of them.
   Deleting a folder unfiles its documents instead of deleting them.
 - **Browse & search** — search by title, tag, folder, note or category; rename;
@@ -80,7 +80,7 @@ test/                       Unit tests (no device required)
 
 ## Release flow
 
-The app version is `1.1.0` (`kAppVersion` in `lib/services/update_service.dart`
+The app version is `1.1.1` (`kAppVersion` in `lib/services/update_service.dart`
 and `version:` in `pubspec.yaml`). GitHub releases are at
 https://github.com/7edhee/Keep.Svn/releases. Publish a new tag like `v1.2.0`
 after bumping both values so the update menu detects it.

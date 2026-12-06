@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keep_svn/services/update_service.dart';
+import 'package:keepsvn/services/update_service.dart';
 
 void main() {
   test('normalizeVersion strips v and build metadata', () {
@@ -18,6 +18,6 @@ void main() {
   });
 
   test('app version matches the GitHub release tag', () {
-    expect(compareVersions('v$kAppVersion', 'v1.1.0'), 0);
+    expect(compareVersions('v$kAppVersion', 'v1.1.1'), 0);
   });
 }

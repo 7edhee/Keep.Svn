@@ -9,8 +9,8 @@ import '../models/stored_document.dart';
 
 /// Offline, app-private document vault with folders.
 ///
-/// Files: `<appSupport>/keep_svn_vault/files/`
-/// Index: `<appSupport>/keep_svn_vault/index.json`
+/// Files: `<appSupport>/keepsvn_vault/files/`
+/// Index: `<appSupport>/keepsvn_vault/index.json`
 class DocumentStore {
   DocumentStore({Random? random}) : _random = random ?? Random();
 
@@ -21,7 +21,14 @@ class DocumentStore {
   Future<Directory> _vault() async {
     if (_vaultDir != null) return _vaultDir!;
     final base = await getApplicationSupportDirectory();
-    final dir = Directory(p.join(base.path, 'keep_svn_vault'));
+    final dir = Directory(p.join(base.path, 'keepsvn_vault'));
+    if (!await dir.exists()) {
+      // Migrate data from the pre-rename vault directory.
+      final legacy = Directory(p.join(base.path, 'keep_svn_vault'));
+      if (await legacy.exists()) {
+        await legacy.rename(dir.path);
+      }
+    }
     await dir.create(recursive: true);
     _vaultDir = dir;
     return dir;
