@@ -1,10 +1,10 @@
 <div align="center">
 
   <!-- Animated versions are generated from assets/banner.png and assets/logo.png -->
-  <img src="assets/banner.gif" alt="Keep.Svn — offline personal document vault" width="100%">
+  <img src="assets/banner.png" alt="Keep.Svn — offline personal document vault" width="100%">
   <br>
 
-  <img src="assets/logo.gif" alt="Keep.Svn logo" width="120">
+  <img src="assets/logo.png" alt="Keep.Svn logo" width="120">
   <br>
 
   [![Release](https://img.shields.io/github/v/release/7edhee/Keep.Svn?style=for-the-badge&color=E04726&label=version)](https://github.com/7edhee/Keep.Svn/releases/latest)
