@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
-const String kAppVersion = '1.1.1';
+const String kAppVersion = '1.2.0';
 const String kAppBuild = '1';
 
 class ReleaseAsset {

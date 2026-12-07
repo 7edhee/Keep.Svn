@@ -7,6 +7,7 @@ class AppSettings {
     required this.updateRepoOwner,
     required this.updateRepoName,
     required this.theme,
+    required this.logoStyle,
   });
 
   final List<MenuItemModel> menuItems;
@@ -15,6 +16,9 @@ class AppSettings {
 
   /// 'light', 'dark' or 'system'.
   final String theme;
+
+  /// Header logo style: 'black', 'monochrome' or 'chrome'.
+  final String logoStyle;
 
   factory AppSettings.defaults() => const AppSettings(
         menuItems: <MenuItemModel>[
@@ -57,6 +61,7 @@ class AppSettings {
         updateRepoOwner: '7edhee',
         updateRepoName: 'Keep.Svn',
         theme: 'light',
+        logoStyle: 'chrome',
       );
 
   AppSettings copyWith({
@@ -64,12 +69,14 @@ class AppSettings {
     String? updateRepoOwner,
     String? updateRepoName,
     String? theme,
+    String? logoStyle,
   }) {
     return AppSettings(
       menuItems: menuItems ?? this.menuItems,
       updateRepoOwner: updateRepoOwner ?? this.updateRepoOwner,
       updateRepoName: updateRepoName ?? this.updateRepoName,
       theme: theme ?? this.theme,
+      logoStyle: logoStyle ?? this.logoStyle,
     );
   }
 
@@ -78,6 +85,7 @@ class AppSettings {
         'updateRepoOwner': updateRepoOwner,
         'updateRepoName': updateRepoName,
         'theme': theme,
+        'logoStyle': logoStyle,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
@@ -100,6 +108,7 @@ class AppSettings {
     }
 
     final theme = json['theme'] as String? ?? 'light';
+    final logoStyle = json['logoStyle'] as String? ?? defaults.logoStyle;
     return AppSettings(
       menuItems: items.isEmpty ? defaults.menuItems : items,
       updateRepoOwner:
@@ -107,6 +116,10 @@ class AppSettings {
       updateRepoName:
           (json['updateRepoName'] as String?) ?? defaults.updateRepoName,
       theme: (theme == 'dark' || theme == 'system') ? theme : 'light',
+      logoStyle: const <String>{'black', 'monochrome', 'chrome'}
+              .contains(logoStyle)
+          ? logoStyle
+          : defaults.logoStyle,
     );
   }
 }

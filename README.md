@@ -24,6 +24,10 @@ design and behaviour as the React version, but built with **Dart** for
   semver versions, shows release notes and links to the release / assets.
   The repository owner/name can be changed in Settings.
 - **Themes** — light, dark and system, with the same colour palette as the web UI.
+- **Selectable logo** — switch the header wordmark between black, monochrome
+  and chrome styles in Settings.
+- **Credits** — shown in Settings. GitHub source details appear only in the
+  Update menu.
 - **No external assets** — no web fonts or remote images; works offline.
 
 ## Requirements
@@ -80,7 +84,7 @@ test/                       Unit tests (no device required)
 
 ## Release flow
 
-The app version is `1.1.1` (`kAppVersion` in `lib/services/update_service.dart`
+The app version is `1.2.0` (`kAppVersion` in `lib/services/update_service.dart`
 and `version:` in `pubspec.yaml`). GitHub releases are at
 https://github.com/7edhee/Keep.Svn/releases. Publish a new tag like `v1.2.0`
 after bumping both values so the update menu detects it.

@@ -18,6 +18,6 @@ void main() {
   });
 
   test('app version matches the GitHub release tag', () {
-    expect(compareVersions('v$kAppVersion', 'v1.1.1'), 0);
+    expect(compareVersions('v$kAppVersion', 'v1.2.0'), 0);
   });
 }

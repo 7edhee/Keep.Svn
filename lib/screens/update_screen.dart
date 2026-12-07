@@ -76,7 +76,8 @@ class _UpdateScreenState extends State<UpdateScreen> {
     return Scaffold(
       body: Container(
         color: dark ? KColors.darkBg : KColors.bg,
-        child: Column(
+        child: SafeArea(
+          child: Column(
           children: <Widget>[
             SizedBox(
               height: 56,
@@ -282,6 +283,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
               ),
             ),
           ],
+        ),
         ),
       ),
     );

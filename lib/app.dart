@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'models/app_settings.dart';
 import 'models/menu_item.dart';
@@ -54,6 +55,25 @@ class _KeepSvnAppState extends State<KeepSvnApp> {
     _refreshStats();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateSystemChrome();
+  }
+
+  /// Keep status/navigation bar icons visible against the app background.
+  void _updateSystemChrome() {
+    final dark = _isDark;
+    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+      statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+      systemNavigationBarColor: dark ? KColors.darkBg : KColors.bg,
+      systemNavigationBarIconBrightness:
+          dark ? Brightness.light : Brightness.dark,
+    ));
+  }
+
   Future<void> _refreshStats() async {
     final settings = await _settingsService.load();
     final docs = await _store.list();
@@ -95,6 +115,14 @@ class _KeepSvnAppState extends State<KeepSvnApp> {
     await _settingsService.save(settings.copyWith(theme: theme));
     if (!mounted) return;
     setState(() => _settings = settings.copyWith(theme: theme));
+    _updateSystemChrome();
+  }
+
+  Future<void> _setLogo(String style) async {
+    final settings = await _settingsService.load();
+    await _settingsService.save(settings.copyWith(logoStyle: style));
+    if (!mounted) return;
+    setState(() => _settings = settings.copyWith(logoStyle: style));
   }
 
   void _toggleTheme() => _setTheme(_isDark ? 'light' : 'dark');
@@ -259,6 +287,7 @@ class _KeepSvnAppState extends State<KeepSvnApp> {
           onOpenCustomize: () => _openCustomize(fromSettings: true),
           onVaultChanged: _refreshStats,
           onThemeChange: _setTheme,
+          onLogoChange: _setLogo,
           onNotify: _notify,
         );
       default:

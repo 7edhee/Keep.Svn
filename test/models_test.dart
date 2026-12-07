@@ -17,6 +17,7 @@ void main() {
     expect(settings.updateRepoOwner, '7edhee');
     expect(settings.updateRepoName, 'Keep.Svn');
     expect(settings.theme, 'light');
+    expect(settings.logoStyle, 'chrome');
   });
 
   test('settings JSON round-trip preserves menu and theme', () {
@@ -25,6 +26,8 @@ void main() {
     expect(restored.theme, 'dark');
     expect(restored.menuItems.length, original.menuItems.length);
     expect(restored.updateRepoName, 'Keep.Svn');
+    final withLogo = original.copyWith(logoStyle: 'monochrome');
+    expect(AppSettings.fromJson(withLogo.toJson()).logoStyle, 'monochrome');
   });
 
   test('stored document type detection and JSON round-trip', () {

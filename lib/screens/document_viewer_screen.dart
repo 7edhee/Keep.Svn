@@ -61,7 +61,8 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
     return Scaffold(
       body: Container(
         color: dark ? KColors.darkBg : KColors.bg,
-        child: Column(
+        child: SafeArea(
+          child: Column(
           children: <Widget>[
             SizedBox(
               height: 56,
@@ -191,6 +192,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
               ),
             ),
           ],
+        ),
         ),
       ),
     );
