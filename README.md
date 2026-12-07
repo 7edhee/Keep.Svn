@@ -26,6 +26,9 @@ design and behaviour as the React version, but built with **Dart** for
 - **Themes** — light, dark and system, with the same colour palette as the web UI.
 - **Selectable logo** — switch the header wordmark between black, monochrome
   and chrome styles in Settings.
+- **App icon changer** — choose from **13 launcher icon themes** in Settings.
+  On Android this uses activity aliases; on iOS it uses alternate app icons.
+  The selected icon changes outside the app, on the home screen.
 - **Credits** — shown in Settings. GitHub source details appear only in the
   Update menu.
 - **No external assets** — no web fonts or remote images; works offline.
@@ -85,7 +88,10 @@ test/                       Unit tests (no device required)
 ## Release flow
 
 The app version is `1.1.0` (`kAppVersion` in `lib/services/update_service.dart`
-and `version:` in `pubspec.yaml`). GitHub releases are at
+and `version:` in `pubspec.yaml`); the Android build number is `2`, so this APK
+installs **as an update** over the previous `versionCode 1` release while
+keeping the same `applicationId` (`com.keepsvn.keepsvn`). Keep the same signing
+key for future releases. GitHub releases are at
 https://github.com/7edhee/Keep.Svn/releases. Publish a new tag like `v1.2.0`
 after bumping both values so the update menu detects it.
 

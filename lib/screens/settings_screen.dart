@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../models/app_icon.dart';
 import '../models/stored_document.dart';
+import '../services/app_icon_service.dart';
 import '../services/document_store.dart';
 import '../services/settings_service.dart';
 import '../services/update_service.dart';
@@ -35,9 +37,11 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final SettingsService _settings = SettingsService();
   final DocumentStore _store = DocumentStore();
+  final AppIconService _appIcons = const AppIconService();
 
   String _theme = 'light';
   String _logoStyle = 'chrome';
+  String _appIcon = 'default';
   int _docCount = 0;
   int _totalBytes = 0;
   bool _loading = true;
@@ -56,6 +60,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() {
       _theme = settings.theme;
       _logoStyle = settings.logoStyle;
+      _appIcon = settings.appIcon;
       _docCount = docs.length;
       _totalBytes = bytes;
       _loading = false;
@@ -66,6 +71,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() => _logoStyle = style);
     widget.onLogoChange(style);
     widget.onNotify('Logo style saved');
+  }
+
+  Future<void> _selectAppIcon(String key) async {
+    final settings = await _settings.load();
+    await _settings.save(settings.copyWith(appIcon: key));
+    final ok = await _appIcons.setIcon(key);
+    if (!mounted) return;
+    setState(() => _appIcon = key);
+    widget.onNotify(
+      ok ? 'App icon changed — check your home screen' : 'App icon saved',
+    );
   }
 
   Future<void> _clear() async {
@@ -153,6 +169,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               Expanded(child: _logoButton(style, dark)),
                           ],
                         ),
+                        const SizedBox(height: 20),
+                        _label('App icon (${kAppIcons.length} themes)', muted),
+                        const SizedBox(height: 10),
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 4,
+                            mainAxisSpacing: 8,
+                            crossAxisSpacing: 8,
+                            childAspectRatio: 0.78,
+                          ),
+                          itemCount: kAppIcons.length,
+                          itemBuilder: (BuildContext context, int index) {
+                            final option = kAppIcons[index];
+                            final selected = option.key == _appIcon;
+                            return _appIconTile(option, selected);
+                          },
+                        ),
                         const Divider(height: 32),
                         ListTile(
                           contentPadding: EdgeInsets.zero,
@@ -227,6 +263,49 @@ class _SettingsScreenState extends State<SettingsScreen> {
         text,
         style: TextStyle(fontSize: 12, color: muted),
       );
+
+  Widget _appIconTile(AppIconOption option, bool selected) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () => _selectAppIcon(option.key),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Container(
+            width: 52,
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: option.color,
+              borderRadius: BorderRadius.circular(14),
+              border: selected
+                  ? Border.all(color: KColors.accent, width: 3)
+                  : null,
+            ),
+            child: const Text(
+              'K',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            option.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.normal,
+              color: widget.isDark ? Colors.white70 : Colors.black54,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _logoButton(String style, bool dark) {
     final selected = _logoStyle == style;
