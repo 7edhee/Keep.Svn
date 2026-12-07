@@ -1,4 +1,4 @@
-import 'package:flutter_test/flutter_test.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
 import 'package:keepsvn/services/update_service.dart';
 
 void main() {
@@ -18,6 +18,8 @@ void main() {
   });
 
   test('app version matches the GitHub release tag', () {
-    expect(compareVersions('v$kAppVersion', 'v1.1.0'), 0);
+    expect(compareVersions('v$kAppVersion', 'v1.2.0'), 0);
   });
 }
+
+

@@ -1,10 +1,10 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
-const String kAppVersion = '1.1.0';
+const String kAppVersion = '1.2.0';
 const String kAppBuild = '1';
 
 class ReleaseAsset {
@@ -195,3 +195,4 @@ int compareVersions(String a, String b) {
       .toList();
   return (core, pre);
 }
+

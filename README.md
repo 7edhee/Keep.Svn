@@ -12,7 +12,7 @@
   [![Dart](https://img.shields.io/badge/Dart-3.14%2B-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
   [![Offline](https://img.shields.io/badge/offline--first-yes-success?style=for-the-badge)](https://github.com/7edhee/Keep.Svn#privacy--security)
   [![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](LICENSE)
-  [![Downloads](https://img.shields.io/github/downloads/7edhee/Keep.Svn/v1.1.0/total?style=for-the-badge&color=E04726)](https://github.com/7edhee/Keep.Svn/releases/latest)
+  [![Downloads](https://img.shields.io/github/downloads/7edhee/Keep.Svn/total?style=for-the-badge&color=E04726)](https://github.com/7edhee/Keep.Svn/releases/latest)
 
   <h3>Your documents. Your device. No cloud.</h3>
 
@@ -127,9 +127,9 @@ android/ ios/                Native platform projects
 
 ## ðŸ· Release flow
 
-The app version is defined in `pubspec.yaml` (`version: 1.1.0+2`) and `kAppVersion` in
-`lib/services/update_service.dart` (`1.1.0`). The Android `versionCode` is **2**, so the
-current APK installs as an **update** over the previous `versionCode 1` release while
+The app version is defined in `pubspec.yaml` (`version: 1.2.0+3`) and `kAppVersion` in
+`lib/services/update_service.dart` (`1.2.0`). The Android `versionCode` is **3**, so the
+current APK installs as an **update** over previous releases while
 keeping the same package (`com.keepsvn.keepsvn`). Use the same signing key for future releases.
 
 Publish releases with tags like `v1.1.0`; the in-app update checker compares those tags
@@ -180,3 +180,5 @@ MIT â€” see [LICENSE](LICENSE).
 <div align="center">
   <sub>Made for people who want their documents to stay their own.</sub>
 </div>
+
+
