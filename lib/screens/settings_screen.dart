@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../models/app_settings.dart';
+import '../models/app_icon.dart';
 import '../models/stored_document.dart';
+import '../services/app_icon_service.dart';
 import '../services/document_store.dart';
 import '../services/settings_service.dart';
 import '../services/update_service.dart';
 import '../theme.dart';
 import '../widgets/app_dialog.dart';
+import '../widgets/app_logo.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -16,6 +18,7 @@ class SettingsScreen extends StatefulWidget {
     required this.onOpenCustomize,
     required this.onVaultChanged,
     required this.onThemeChange,
+    required this.onLogoChange,
     required this.onNotify,
   });
 
@@ -24,6 +27,7 @@ class SettingsScreen extends StatefulWidget {
   final VoidCallback onOpenCustomize;
   final VoidCallback onVaultChanged;
   final void Function(String theme) onThemeChange;
+  final void Function(String style) onLogoChange;
   final void Function(String msg) onNotify;
 
   @override
@@ -33,30 +37,19 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final SettingsService _settings = SettingsService();
   final DocumentStore _store = DocumentStore();
+  final AppIconService _appIcons = const AppIconService();
 
   String _theme = 'light';
-  String _owner = '';
-  String _repo = '';
+  String _logoStyle = 'chrome';
+  String _appIcon = 'default';
   int _docCount = 0;
   int _totalBytes = 0;
   bool _loading = true;
 
-  late final TextEditingController _ownerCtrl;
-  late final TextEditingController _repoCtrl;
-
   @override
   void initState() {
     super.initState();
-    _ownerCtrl = TextEditingController();
-    _repoCtrl = TextEditingController();
     _load();
-  }
-
-  @override
-  void dispose() {
-    _ownerCtrl.dispose();
-    _repoCtrl.dispose();
-    super.dispose();
   }
 
   Future<void> _load() async {
@@ -66,29 +59,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!mounted) return;
     setState(() {
       _theme = settings.theme;
-      _owner = settings.updateRepoOwner;
-      _repo = settings.updateRepoName;
-      _ownerCtrl.text = _owner;
-      _repoCtrl.text = _repo;
+      _logoStyle = settings.logoStyle;
+      _appIcon = settings.appIcon;
       _docCount = docs.length;
       _totalBytes = bytes;
       _loading = false;
     });
   }
 
-  Future<void> _saveSource() async {
+  Future<void> _selectLogo(String style) async {
+    setState(() => _logoStyle = style);
+    widget.onLogoChange(style);
+    widget.onNotify('Logo style saved');
+  }
+
+  Future<void> _selectAppIcon(String key) async {
     final settings = await _settings.load();
-    final defaults = AppSettings.defaults();
-    await _settings.save(settings.copyWith(
-      updateRepoOwner: _ownerCtrl.text.trim().isEmpty
-          ? defaults.updateRepoOwner
-          : _ownerCtrl.text.trim(),
-      updateRepoName: _repoCtrl.text.trim().isEmpty
-          ? defaults.updateRepoName
-          : _repoCtrl.text.trim(),
-    ));
-    widget.onVaultChanged();
-    widget.onNotify('Update source saved');
+    await _settings.save(settings.copyWith(appIcon: key));
+    final ok = await _appIcons.setIcon(key);
+    if (!mounted) return;
+    setState(() => _appIcon = key);
+    widget.onNotify(
+      ok ? 'App icon changed — check your home screen' : 'App icon saved',
+    );
   }
 
   Future<void> _clear() async {
@@ -112,7 +105,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       body: Container(
         color: dark ? KColors.darkBg : KColors.bg,
-        child: Column(
+        child: SafeArea(
+          child: Column(
           children: <Widget>[
             SizedBox(
               height: 56,
@@ -162,8 +156,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 24),
-                        const Divider(),
+                        const SizedBox(height: 20),
+                        _label('Logo style', muted),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: <Widget>[
+                            for (final style in <String>[
+                              'black',
+                              'monochrome',
+                              'chrome'
+                            ])
+                              Expanded(child: _logoButton(style, dark)),
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+                        _label('App icon (${kAppIcons.length} themes)', muted),
+                        const SizedBox(height: 10),
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 4,
+                            mainAxisSpacing: 8,
+                            crossAxisSpacing: 8,
+                            childAspectRatio: 0.78,
+                          ),
+                          itemCount: kAppIcons.length,
+                          itemBuilder: (BuildContext context, int index) {
+                            final option = kAppIcons[index];
+                            final selected = option.key == _appIcon;
+                            return _appIconTile(option, selected);
+                          },
+                        ),
+                        const Divider(height: 32),
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: Icon(Icons.tune, color: textColor),
@@ -180,34 +206,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             style: TextStyle(fontSize: 12, color: muted),
                           ),
                           onTap: widget.onOpenCustomize,
-                        ),
-                        const Divider(),
-                        const SizedBox(height: 12),
-                        _label('GitHub update source', muted),
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: _ownerCtrl,
-                          decoration: _input('Repository owner', dark),
-                        ),
-                        const SizedBox(height: 8),
-                        TextField(
-                          controller: _repoCtrl,
-                          decoration: _input('Repository name', dark),
-                        ),
-                        const SizedBox(height: 8),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: FilledButton(
-                            onPressed: _saveSource,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: dark ? Colors.white : KColors.ink,
-                              foregroundColor: dark ? KColors.ink : Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                            ),
-                            child: const Text('Save', style: TextStyle(fontSize: 12)),
-                          ),
                         ),
                         const Divider(height: 32),
                         Row(
@@ -239,10 +237,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           'No accounts, no cloud sync.',
                           style: TextStyle(fontSize: 12, color: muted),
                         ),
+                        const Divider(height: 32),
+                        _label('Credits', muted),
+                        const SizedBox(height: 10),
+                        Text(
+                          'Built with Flutter and Dart. Icons by the Material '
+                          'Design team. Your documents stay on your device.',
+                          style: TextStyle(
+                            fontSize: 12,
+                            height: 1.6,
+                            color: muted,
+                          ),
+                        ),
                       ],
                     ),
             ),
           ],
+        ),
         ),
       ),
     );
@@ -253,15 +264,89 @@ class _SettingsScreenState extends State<SettingsScreen> {
         style: TextStyle(fontSize: 12, color: muted),
       );
 
-  InputDecoration _input(String hint, bool dark) => InputDecoration(
-        hintText: hint,
-        filled: true,
-        fillColor: dark ? const Color(0xFF1A1C21) : Colors.white,
-        border: OutlineInputBorder(
+  Widget _appIconTile(AppIconOption option, bool selected) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () => _selectAppIcon(option.key),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Container(
+            width: 52,
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: option.color,
+              borderRadius: BorderRadius.circular(14),
+              border: selected
+                  ? Border.all(color: KColors.accent, width: 3)
+                  : null,
+            ),
+            child: const Text(
+              'K',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            option.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.normal,
+              color: widget.isDark ? Colors.white70 : Colors.black54,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _logoButton(String style, bool dark) {
+    final selected = _logoStyle == style;
+    final label = switch (style) {
+      'black' => 'Black',
+      'monochrome' => 'Mono',
+      _ => 'Chrome',
+    };
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => _selectLogo(style),
+      child: Container(
+        height: 58,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          color: selected
+              ? (dark ? KColors.ink : Colors.white)
+              : (dark ? const Color(0xFF1A1C21) : const Color(0xFFECECE9)),
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
         ),
-      );
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            AppLogo(style: style, isDark: selected ? dark : !dark, fontSize: 11),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+                color: selected
+                    ? (dark ? Colors.white : KColors.ink)
+                    : (dark ? Colors.white60 : const Color(0xFF666666)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _themeButton(
     String mode,

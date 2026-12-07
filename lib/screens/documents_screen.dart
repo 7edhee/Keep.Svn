@@ -428,7 +428,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     return Scaffold(
       body: Container(
         color: dark ? KColors.darkBg : KColors.bg,
-        child: Column(
+        child: SafeArea(
+          child: Column(
           children: <Widget>[
             SizedBox(
               height: 56,
@@ -684,6 +685,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
               ),
             ),
           ],
+        ),
         ),
       ),
       floatingActionButton: FloatingActionButton(

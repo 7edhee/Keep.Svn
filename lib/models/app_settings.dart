@@ -7,6 +7,8 @@ class AppSettings {
     required this.updateRepoOwner,
     required this.updateRepoName,
     required this.theme,
+    required this.logoStyle,
+    required this.appIcon,
   });
 
   final List<MenuItemModel> menuItems;
@@ -15,6 +17,12 @@ class AppSettings {
 
   /// 'light', 'dark' or 'system'.
   final String theme;
+
+  /// Header logo style: 'black', 'monochrome' or 'chrome'.
+  final String logoStyle;
+
+  /// Selected launcher/app icon key (see [kAppIcons]).
+  final String appIcon;
 
   factory AppSettings.defaults() => const AppSettings(
         menuItems: <MenuItemModel>[
@@ -57,6 +65,8 @@ class AppSettings {
         updateRepoOwner: '7edhee',
         updateRepoName: 'Keep.Svn',
         theme: 'light',
+        logoStyle: 'chrome',
+        appIcon: 'default',
       );
 
   AppSettings copyWith({
@@ -64,12 +74,16 @@ class AppSettings {
     String? updateRepoOwner,
     String? updateRepoName,
     String? theme,
+    String? logoStyle,
+    String? appIcon,
   }) {
     return AppSettings(
       menuItems: menuItems ?? this.menuItems,
       updateRepoOwner: updateRepoOwner ?? this.updateRepoOwner,
       updateRepoName: updateRepoName ?? this.updateRepoName,
       theme: theme ?? this.theme,
+      logoStyle: logoStyle ?? this.logoStyle,
+      appIcon: appIcon ?? this.appIcon,
     );
   }
 
@@ -78,6 +92,8 @@ class AppSettings {
         'updateRepoOwner': updateRepoOwner,
         'updateRepoName': updateRepoName,
         'theme': theme,
+        'logoStyle': logoStyle,
+        'appIcon': appIcon,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
@@ -100,6 +116,8 @@ class AppSettings {
     }
 
     final theme = json['theme'] as String? ?? 'light';
+    final logoStyle = json['logoStyle'] as String? ?? defaults.logoStyle;
+    final appIcon = json['appIcon'] as String? ?? defaults.appIcon;
     return AppSettings(
       menuItems: items.isEmpty ? defaults.menuItems : items,
       updateRepoOwner:
@@ -107,6 +125,27 @@ class AppSettings {
       updateRepoName:
           (json['updateRepoName'] as String?) ?? defaults.updateRepoName,
       theme: (theme == 'dark' || theme == 'system') ? theme : 'light',
+      logoStyle: const <String>{'black', 'monochrome', 'chrome'}
+              .contains(logoStyle)
+          ? logoStyle
+          : defaults.logoStyle,
+      appIcon: const <String>{
+            'default',
+            'black',
+            'monochrome',
+            'chrome',
+            'ember',
+            'gold',
+            'rose',
+            'ocean',
+            'sky',
+            'mint',
+            'forest',
+            'violet',
+            'midnight',
+          }.contains(appIcon)
+          ? appIcon
+          : defaults.appIcon,
     );
   }
 }

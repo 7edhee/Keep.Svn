@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="logo_default_bg">#FF3F51B5</color>
+    <color name="logo_black_bg">#FF111111</color>
+    <color name="logo_monochrome_bg">#FF8E8E93</color>
+    <color name="logo_chrome_bg">#FFC0C4CC</color>
+    <color name="logo_ember_bg">#FFE04726</color>
+    <color name="logo_gold_bg">#FFC9A227</color>
+    <color name="logo_rose_bg">#FFD9467B</color>
+    <color name="logo_ocean_bg">#FF1E295E</color>
+    <color name="logo_sky_bg">#FF2F80ED</color>
+    <color name="logo_mint_bg">#FF6BB896</color>
+    <color name="logo_forest_bg">#FF143D1B</color>
+    <color name="logo_violet_bg">#FF6B3FA0</color>
+    <color name="logo_midnight_bg">#FF0B1026</color>
+</resources>

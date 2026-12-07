@@ -10,6 +10,7 @@ import '../models/stored_document.dart';
 import '../services/update_service.dart';
 import '../theme.dart';
 import '../widgets/app_dialog.dart';
+import '../widgets/app_logo.dart';
 import '../widgets/card_artwork.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -189,13 +190,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(wide ? 38 : 0),
-                    child: Column(
-                      children: <Widget>[
-                        _header(),
-                        _searchBar(),
-                        Expanded(child: _main()),
-                        _dock(),
-                      ],
+                    child: SafeArea(
+                      top: true,
+                      bottom: true,
+                      child: Column(
+                        children: <Widget>[
+                          _header(),
+                          _searchBar(),
+                          Expanded(child: _main()),
+                          _dock(),
+                        ],
+                      ),
                     ),
                   ),
                 );
@@ -210,29 +215,23 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _header() {
     final dark = widget.isDark;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 24, 16, 0),
+      padding: const EdgeInsets.fromLTRB(24, 8, 16, 0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                'Keep.Svn',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w700,
-                  height: 1.06,
-                  letterSpacing: -0.03,
-                  color: dark ? Colors.white : KColors.ink,
-                ),
+              AppLogo(
+                style: widget.settings.logoStyle,
+                isDark: dark,
               ),
               Text(
                 'Your Docs',
                 style: TextStyle(
-                  fontSize: 28,
+                  fontSize: 26,
                   fontWeight: FontWeight.w700,
-                  height: 1.06,
+                  height: 1.1,
                   letterSpacing: -0.03,
                   color: dark
                       ? Colors.white.withValues(alpha: 0.4)

@@ -1,7 +1,7 @@
-<div align="center">
+﻿<div align="center">
 
   <!-- Animated versions are generated from assets/banner.png and assets/logo.png -->
-  <img src="assets/banner.png" alt="Keep.Svn — offline personal document vault" width="100%">
+  <img src="assets/banner.png" alt="Keep.Svn â€” offline personal document vault" width="100%">
   <br>
 
  
@@ -33,22 +33,23 @@
 
 ---
 
-## ✨ Features
+## âœ¨ Features
 
 | Feature | What it does |
 |---|---|
-| 📁 **Offline vault** | Imports any file type or note; files are copied into app-private storage (`keepsvn_vault/files`) with a JSON index. |
-| 🗂 **Folders** | Create, rename and delete folders. Deleting a folder unfiles its documents — it never deletes them. |
-| 🔍 **Search & organize** | Rename, tag, categorize, attach notes, move between folders, and search across titles, tags, folders, categories and notes. |
-| 🖼 **Previews & export** | Inline image/text previews plus system share-sheet export. |
-| 🎛 **Customizable menu** | Drag to reorder, rename, re-icon, show/hide menu cards, and reset to defaults. |
-| 🌗 **Themes & logo** | Light, dark and system themes with black, monochrome and chrome header logo styles. |
-| ⬆️ **Update menu** | Checks GitHub Releases for newer semver tags and opens release notes/assets. This is the **only** network call in the app. |
-| 🔒 **Privacy first** | No accounts, no analytics, no cloud sync, no telemetry. |
+| ðŸ“ **Offline vault** | Imports any file type or note; files are copied into app-private storage (`keepsvn_vault/files`) with a JSON index. |
+| ðŸ—‚ **Folders** | Create, rename and delete folders. Deleting a folder unfiles its documents â€” it never deletes them. |
+| ðŸ” **Search & organize** | Rename, tag, categorize, attach notes, move between folders, and search across titles, tags, folders, categories and notes. |
+| ðŸ–¼ **Previews & export** | Inline image/text previews plus system share-sheet export. |
+| ðŸŽ› **Customizable menu** | Drag to reorder, rename, re-icon, show/hide menu cards, and reset to defaults. |
+| ðŸŒ— **Themes & logo** | Light, dark and system themes with black, monochrome and chrome header logo styles. |
+| dYZ? **App icon changer** | Pick from **13 launcher icon themes** in Settings. Android uses activity aliases; iOS uses alternate app icons. The selected icon changes on the home screen. |
+| â¬†ï¸ **Update menu** | Checks GitHub Releases for newer semver tags and opens release notes/assets. This is the **only** network call in the app. |
+| ðŸ”’ **Privacy first** | No accounts, no analytics, no cloud sync, no telemetry. |
 
 ---
 
-## 📱 App preview
+## ðŸ“± App preview
 
 <div align="center">
   <img src="assets/banner.gif" alt="Keep.Svn app preview" width="100%">
@@ -59,7 +60,7 @@
 
 ---
 
-## 🚀 Install
+## ðŸš€ Install
 
 ### Android
 1. Download the latest APK from [Releases](https://github.com/7edhee/Keep.Svn/releases/latest).
@@ -76,7 +77,7 @@ flutter build ios --release
 
 ---
 
-## 🛠 Build from source
+## ðŸ›  Build from source
 
 ```bash
 git clone https://github.com/7edhee/Keep.Svn.git
@@ -93,7 +94,7 @@ iOS builds additionally need macOS + Xcode.
 
 ---
 
-## 🧠 Project structure
+## ðŸ§  Project structure
 
 ```text
 lib/
@@ -107,43 +108,46 @@ lib/
     update_service.dart      GitHub Releases check + semver compare
   screens/                   Home, Documents, Viewer, Customize, Update, Settings
   widgets/                   Dialogs, bottom sheet, card artwork, animated logo
-test/                        Unit tests — no device required
+test/                        Unit tests â€” no device required
 android/ ios/                Native platform projects
 ```
 
 ---
 
-## 🔐 Privacy & security
+## ðŸ” Privacy & security
 
 - **No network** except the user-triggered **Update** check.
 - **No at-rest encryption:** files live in the app sandbox. Rely on device lock
   and full-disk encryption.
 - No analytics, crash reporting, accounts or third-party tracking SDKs.
 - The GitHub repository owner/name is configured only in the Update menu and
-  shown there — it is hidden from Settings.
+  shown there â€” it is hidden from Settings.
 
 ---
 
-## 🏷 Release flow
+## ðŸ· Release flow
 
-The app version is defined in `pubspec.yaml` and `kAppVersion` in
-`lib/services/update_service.dart`. Publish releases with tags like `v1.1.0`;
-the in-app update checker compares those tags semver-style and ignores a
-leading `v` and `+build` metadata.
+The app version is defined in `pubspec.yaml` (`version: 1.1.0+2`) and `kAppVersion` in
+`lib/services/update_service.dart` (`1.1.0`). The Android `versionCode` is **2**, so the
+current APK installs as an **update** over the previous `versionCode 1` release while
+keeping the same package (`com.keepsvn.keepsvn`). Use the same signing key for future releases.
+
+Publish releases with tags like `v1.1.0`; the in-app update checker compares those tags
+semver-style and ignores a leading `v` and `+build` metadata.
 
 ---
 
-## 🙏 Credits
+## ðŸ™ Credits
 
 - Built with **Flutter** and **Dart**.
 - Icons by the **Material Design** team.
 - Badges by **Shields.io**.
-- Your documents stay on your device — that is the whole point.
+- Your documents stay on your device â€” that is the whole point.
 
 ---
 <a id="contributors"></a>
 
-## 🙌 Contributors
+## ðŸ™Œ Contributors
 
 Keep.Svn is built and maintained by:
 
@@ -156,7 +160,7 @@ Keep.Svn is built and maintained by:
 
   <br>
 
-  **[7edhee](https://github.com/7edhee)** — author & maintainer · 20 commits
+  **[7edhee](https://github.com/7edhee)** â€” author & maintainer Â· 20 commits
 
 </div>
 
@@ -165,13 +169,13 @@ Keep.Svn is built and maintained by:
 | [7edhee](https://github.com/7edhee) | Author / maintainer | 20 |
 
 > Want your name here? Open a pull request against the `flutter-android`
-> branch — every meaningful contribution is welcome.
+> branch â€” every meaningful contribution is welcome.
 
 _Contributor counts are sourced from GitHub and may change over time._
 
-## 📄 License
+## ðŸ“„ License
 
-MIT — see [LICENSE](LICENSE).
+MIT â€” see [LICENSE](LICENSE).
 
 <div align="center">
   <sub>Made for people who want their documents to stay their own.</sub>

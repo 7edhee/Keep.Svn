@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keepsvn/models/app_icon.dart';
 import 'package:keepsvn/models/app_settings.dart';
 import 'package:keepsvn/models/menu_item.dart';
 import 'package:keepsvn/models/stored_document.dart';
@@ -12,11 +13,19 @@ void main() {
     }
   });
 
+  test('app has more than ten launcher icon themes', () {
+    expect(kAppIcons.length, greaterThan(10));
+    expect(appIconByKey('ember').label, 'Ember');
+    expect(appIconByKey('unknown').key, 'default');
+  });
+
   test('settings defaults point at the real GitHub repo', () {
     final settings = AppSettings.defaults();
     expect(settings.updateRepoOwner, '7edhee');
     expect(settings.updateRepoName, 'Keep.Svn');
     expect(settings.theme, 'light');
+    expect(settings.logoStyle, 'chrome');
+    expect(settings.appIcon, 'default');
   });
 
   test('settings JSON round-trip preserves menu and theme', () {
@@ -25,6 +34,8 @@ void main() {
     expect(restored.theme, 'dark');
     expect(restored.menuItems.length, original.menuItems.length);
     expect(restored.updateRepoName, 'Keep.Svn');
+    final withLogo = original.copyWith(logoStyle: 'monochrome');
+    expect(AppSettings.fromJson(withLogo.toJson()).logoStyle, 'monochrome');
   });
 
   test('stored document type detection and JSON round-trip', () {
