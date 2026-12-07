@@ -4,8 +4,7 @@
   <img src="assets/banner.png" alt="Keep.Svn — offline personal document vault" width="100%">
   <br>
 
-  <img src="assets/logo.png" alt="Keep.Svn logo" width="120">
-  <br>
+ 
 
   [![Release](https://img.shields.io/github/v/release/7edhee/Keep.Svn?style=for-the-badge&color=E04726&label=version)](https://github.com/7edhee/Keep.Svn/releases/latest)
   [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS-34A853?style=for-the-badge)](https://github.com/7edhee/Keep.Svn)
@@ -25,6 +24,8 @@
   </p>
 
   <a href="https://github.com/7edhee/Keep.Svn/releases/latest">
+     <img src="assets/logo.png" alt="Keep.Svn logo" width="120">
+  <br>
     <img src="https://img.shields.io/badge/%E2%86%93-Download%20APK-E04726?style=for-the-badge" alt="Download APK">
   </a>
 
@@ -140,6 +141,33 @@ leading `v` and `+build` metadata.
 - Your documents stay on your device — that is the whole point.
 
 ---
+<a id="contributors"></a>
+
+## 🙌 Contributors
+
+Keep.Svn is built and maintained by:
+
+<div align="center">
+
+  <a href="https://github.com/7edhee">
+    <img src="https://avatars.githubusercontent.com/u/224903460?v=4&s=80"
+         width="80" alt="7edhee">
+  </a>
+
+  <br>
+
+  **[7edhee](https://github.com/7edhee)** — author & maintainer · 20 commits
+
+</div>
+
+| Contributor | Role | Contributions |
+|---|---|---|
+| [7edhee](https://github.com/7edhee) | Author / maintainer | 20 |
+
+> Want your name here? Open a pull request against the `flutter-android`
+> branch — every meaningful contribution is welcome.
+
+_Contributor counts are sourced from GitHub and may change over time._
 
 ## 📄 License
 
