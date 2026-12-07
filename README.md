@@ -84,7 +84,7 @@ test/                       Unit tests (no device required)
 
 ## Release flow
 
-The app version is `1.2.0` (`kAppVersion` in `lib/services/update_service.dart`
+The app version is `1.1.0` (`kAppVersion` in `lib/services/update_service.dart`
 and `version:` in `pubspec.yaml`). GitHub releases are at
 https://github.com/7edhee/Keep.Svn/releases. Publish a new tag like `v1.2.0`
 after bumping both values so the update menu detects it.
