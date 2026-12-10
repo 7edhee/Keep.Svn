@@ -45,7 +45,7 @@
 | ðŸŒ— **Themes & logo** | Light, dark and system themes with black, monochrome and chrome header logo styles. |
 | dYZ? **App icon changer** | Pick from **13 launcher icon themes** in Settings. Android uses activity aliases; iOS uses alternate app icons. The selected icon changes on the home screen. |
 | â¬†ï¸ **Update menu** | Checks GitHub Releases for newer semver tags and opens release notes/assets. This is the **only** network call in the app. |
-| ðŸ”’ **Privacy first** | No accounts, no analytics, no cloud sync, no telemetry. |
+|  **Privacy first** | No accounts, no analytics, no cloud sync, no telemetry. |
 
 ---
 
